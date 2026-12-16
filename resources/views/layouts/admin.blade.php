@@ -112,9 +112,12 @@
                             <small class="text-muted" style="font-size: 0.72rem;">admin@medicare.org</small>
                         </div>
                     </div>
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary" title="Exit to Home">
-                        <i class="bi bi-box-arrow-right"></i>
-                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign Out">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -181,9 +184,12 @@
                             <li><a class="dropdown-item" href="{{ route('home') }}"><i class="bi bi-globe me-2"></i>Visit Website</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="{{ route('login') }}">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
-                                </a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    </button>
+                                </form>
                             </li>
                         </ul>
                     </div>
