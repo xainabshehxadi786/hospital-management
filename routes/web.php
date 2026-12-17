@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DoctorController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -35,16 +37,14 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => view('admin.dashboard'))->name('dashboard');
 
-    // Doctors
-    Route::get('/doctors', fn () => view('admin.doctors.index'))->name('doctors.index');
-    Route::get('/doctors/create', fn () => view('admin.doctors.create'))->name('doctors.create');
-    Route::get('/doctors/{id}/edit', fn ($id = 1) => view('admin.doctors.edit', ['id' => $id]))->name('doctors.edit');
+    // Doctors (asal CRUD): index, create, store, edit, update, destroy
+    Route::resource('doctors', DoctorController::class)->except('show');
 
-    // Patients
+    // Patients (abhi frontend, aglay steps ma controller banay ga)
     Route::get('/patients', fn () => view('admin.patients.index'))->name('patients.index');
     Route::get('/patients/{id}', fn ($id = 1) => view('admin.patients.show', ['id' => $id]))->name('patients.show');
 
-    // Appointments
+    // Appointments (abhi frontend)
     Route::get('/appointments', fn () => view('admin.appointments.index'))->name('appointments.index');
     Route::get('/appointments/{id}', fn ($id = 1) => view('admin.appointments.show', ['id' => $id]))->name('appointments.show');
 });

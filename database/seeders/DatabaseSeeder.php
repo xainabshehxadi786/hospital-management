@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
                     'qualification'    => $qualification,
                     'experience_years' => $years,
                     'consultation_fee' => $fee,
-                    'available_days'   => ['Mon', 'Tue', 'Wed', 'Thu'],
+                    'available_days'   => ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
                     'shift_start'      => '09:00',
                     'shift_end'        => '17:00',
                     'phone'            => '0300-0000000',
