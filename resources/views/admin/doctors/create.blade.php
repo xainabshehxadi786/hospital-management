@@ -11,7 +11,7 @@
     'breadcrumbs' => ['Dashboard' => route('admin.dashboard'), 'Doctors' => route('admin.doctors.index'), 'Add Doctor' => '#']
 ])
 
-<form method="POST" action="#" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.doctors.store') }}" enctype="multipart/form-data">
     @include('admin.doctors._form', [
         'doctor' => null,
         'buttonText' => 'Create & Register Doctor'
