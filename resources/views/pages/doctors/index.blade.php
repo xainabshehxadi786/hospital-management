@@ -3,86 +3,6 @@
 @section('title', 'Find Doctors & Specialists - MediCare Hospital')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $doctors = [
-        [
-            'id' => 1,
-            'name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'experience' => '12 Years',
-            'fee' => '$150',
-            'rating' => '4.9',
-            'reviews_count' => 124,
-            'timings' => 'Mon - Fri (09:00 AM - 05:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'qualification' => 'MBBS, DCH, FAAP',
-            'experience' => '9 Years',
-            'fee' => '$120',
-            'rating' => '5.0',
-            'reviews_count' => 98,
-            'timings' => 'Mon - Sat (10:00 AM - 04:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 3,
-            'name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'qualification' => 'MBBS, MS (Ortho), FRCS',
-            'experience' => '15 Years',
-            'fee' => '$180',
-            'rating' => '4.8',
-            'reviews_count' => 152,
-            'timings' => 'Tue, Thu, Sat (09:00 AM - 02:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 4,
-            'name' => 'Dr. Sophia Patel',
-            'specialty' => 'Neurology',
-            'qualification' => 'MD, DM (Neurology), PhD',
-            'experience' => '11 Years',
-            'fee' => '$200',
-            'rating' => '4.9',
-            'reviews_count' => 88,
-            'timings' => 'Mon - Thu (01:00 PM - 07:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 5,
-            'name' => 'Dr. James Martinez',
-            'specialty' => 'Dermatology',
-            'qualification' => 'MBBS, MD (Dermatology)',
-            'experience' => '7 Years',
-            'fee' => '$130',
-            'rating' => '4.7',
-            'reviews_count' => 64,
-            'timings' => 'Wed - Sun (11:00 AM - 06:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 6,
-            'name' => 'Dr. Rachel Green',
-            'specialty' => 'General Surgery',
-            'qualification' => 'MBBS, MS (Surgery), FACS',
-            'experience' => '14 Years',
-            'fee' => '$190',
-            'rating' => '4.9',
-            'reviews_count' => 110,
-            'timings' => 'Mon - Fri (08:00 AM - 02:00 PM)',
-            'photo' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
-        ],
-    ];
-
-    $specialtiesList = ['All Specialties', 'Cardiology', 'Pediatrics', 'Orthopedics', 'Neurology', 'Dermatology', 'General Surgery'];
-@endphp
-
 <!-- Header Banner -->
 <div class="bg-hms py-5 text-white">
     <div class="container text-center">
@@ -105,10 +25,9 @@
             </div>
             <div class="col-md-4">
                 <select name="specialty" class="form-select">
+                    <option value="">All Specialties</option>
                     @foreach ($specialtiesList as $spec)
-                        <option value="{{ $spec == 'All Specialties' ? '' : $spec }}" {{ request('specialty') == $spec ? 'selected' : '' }}>
-                            {{ $spec }}
-                        </option>
+                        <option value="{{ $spec }}" {{ request('specialty') == $spec ? 'selected' : '' }}>{{ $spec }}</option>
                     @endforeach
                 </select>
             </div>
@@ -128,9 +47,6 @@
                 <div class="card card-hover border-0 shadow-sm h-100 bg-white overflow-hidden">
                     <div class="position-relative">
                         <img src="{{ $doc['photo'] }}" alt="{{ $doc['name'] }}" class="card-img-top" style="height: 250px; object-fit: cover;">
-                        <span class="position-absolute top-0 end-0 m-3 badge bg-white text-dark shadow-sm">
-                            <i class="bi bi-star-fill text-warning me-1"></i> {{ $doc['rating'] }} ({{ $doc['reviews_count'] }})
-                        </span>
                         <span class="position-absolute bottom-0 start-0 m-3 badge bg-hms text-white shadow-sm">
                             {{ $doc['specialty'] }}
                         </span>
@@ -151,7 +67,7 @@
                             </div>
                             <div class="d-flex justify-content-between">
                                 <span class="text-muted">Shift Timings:</span>
-                                <span class="text-secondary small fw-medium">{{ $doc['timings'] }}</span>
+                                <span class="text-secondary small fw-medium text-end">{{ $doc['timings'] }}</span>
                             </div>
                         </div>
 
@@ -176,7 +92,12 @@
         @endforelse
     </div>
 
-    <!-- Pagination UI Partial -->
-    @include('partials.pagination', ['start' => 1, 'end' => 6, 'total' => 48])
+    <!-- Asal pagination -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 pt-3 border-top">
+        <small class="text-muted">
+            Showing {{ $doctors->firstItem() ?? 0 }} to {{ $doctors->lastItem() ?? 0 }} of {{ $doctors->total() }} doctors
+        </small>
+        {{ $doctors->links() }}
+    </div>
 </div>
 @endsection

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\PageController;
 
 
 /*
@@ -12,9 +13,9 @@ use App\Http\Controllers\Admin\DoctorController;
 */
 
 // ------------------------- Public Website -------------------------
-Route::get('/', fn () => view('home'))->name('home');
-Route::get('/doctors', fn () => view('pages.doctors.index'))->name('public.doctors.index');
-Route::get('/doctors/{id}', fn ($id = 1) => view('pages.doctors.show', ['id' => $id]))->name('public.doctors.show');
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/doctors', [PageController::class, 'doctors'])->name('public.doctors.index');
+Route::get('/doctors/{doctor}', [PageController::class, 'doctorShow'])->name('public.doctors.show');
 Route::get('/about', fn () => view('pages.about'))->name('about');
 Route::get('/contact', fn () => view('pages.contact'))->name('contact');
 
