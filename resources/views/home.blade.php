@@ -44,6 +44,7 @@
         ],
     ];
 
+<<<<<<< HEAD
     $featuredDoctors = [
         [
             'id' => 1,
@@ -87,6 +88,9 @@
         ],
     ];
 
+=======
+    
+>>>>>>> origin/staging
     $testimonials = [
         [
             'quote' => 'Dr. Reed and the cardiac team provided phenomenal care during my treatment. The hospital staff was attentive, and booking follow-ups online made recovery seamless.',
@@ -255,7 +259,11 @@
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="badge bg-light text-primary border small fw-semibold">{{ $doc['specialty'] }}</span>
+<<<<<<< HEAD
                                 <small class="text-warning fw-bold"><i class="bi bi-star-fill text-warning me-1"></i>{{ explode(' ', $doc['rating'])[0] }}</small>
+=======
+                                
+>>>>>>> origin/staging
                             </div>
                             <h5 class="fw-bold text-dark mb-1">{{ $doc['name'] }}</h5>
                             <small class="text-muted mb-3 d-block">{{ $doc['qualification'] }}</small>

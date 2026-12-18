@@ -3,6 +3,7 @@
 @section('title', 'Find Doctors & Specialists - MediCare Hospital')
 
 @section('content')
+<<<<<<< HEAD
 {{-- DUMMY DATA: replace with controller data later --}}
 @php
     $doctors = [
@@ -83,6 +84,8 @@
     $specialtiesList = ['All Specialties', 'Cardiology', 'Pediatrics', 'Orthopedics', 'Neurology', 'Dermatology', 'General Surgery'];
 @endphp
 
+=======
+>>>>>>> origin/staging
 <!-- Header Banner -->
 <div class="bg-hms py-5 text-white">
     <div class="container text-center">
@@ -105,10 +108,16 @@
             </div>
             <div class="col-md-4">
                 <select name="specialty" class="form-select">
+<<<<<<< HEAD
                     @foreach ($specialtiesList as $spec)
                         <option value="{{ $spec == 'All Specialties' ? '' : $spec }}" {{ request('specialty') == $spec ? 'selected' : '' }}>
                             {{ $spec }}
                         </option>
+=======
+                    <option value="">All Specialties</option>
+                    @foreach ($specialtiesList as $spec)
+                        <option value="{{ $spec }}" {{ request('specialty') == $spec ? 'selected' : '' }}>{{ $spec }}</option>
+>>>>>>> origin/staging
                     @endforeach
                 </select>
             </div>
@@ -128,9 +137,12 @@
                 <div class="card card-hover border-0 shadow-sm h-100 bg-white overflow-hidden">
                     <div class="position-relative">
                         <img src="{{ $doc['photo'] }}" alt="{{ $doc['name'] }}" class="card-img-top" style="height: 250px; object-fit: cover;">
+<<<<<<< HEAD
                         <span class="position-absolute top-0 end-0 m-3 badge bg-white text-dark shadow-sm">
                             <i class="bi bi-star-fill text-warning me-1"></i> {{ $doc['rating'] }} ({{ $doc['reviews_count'] }})
                         </span>
+=======
+>>>>>>> origin/staging
                         <span class="position-absolute bottom-0 start-0 m-3 badge bg-hms text-white shadow-sm">
                             {{ $doc['specialty'] }}
                         </span>
@@ -151,7 +163,11 @@
                             </div>
                             <div class="d-flex justify-content-between">
                                 <span class="text-muted">Shift Timings:</span>
+<<<<<<< HEAD
                                 <span class="text-secondary small fw-medium">{{ $doc['timings'] }}</span>
+=======
+                                <span class="text-secondary small fw-medium text-end">{{ $doc['timings'] }}</span>
+>>>>>>> origin/staging
                             </div>
                         </div>
 
@@ -176,7 +192,19 @@
         @endforelse
     </div>
 
+<<<<<<< HEAD
     <!-- Pagination UI Partial -->
     @include('partials.pagination', ['start' => 1, 'end' => 6, 'total' => 48])
 </div>
 @endsection
+=======
+    <!-- Asal pagination -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 pt-3 border-top">
+        <small class="text-muted">
+            Showing {{ $doctors->firstItem() ?? 0 }} to {{ $doctors->lastItem() ?? 0 }} of {{ $doctors->total() }} doctors
+        </small>
+        {{ $doctors->links() }}
+    </div>
+</div>
+@endsection
+>>>>>>> origin/staging

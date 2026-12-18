@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -46,6 +47,7 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+<<<<<<< HEAD
     // User has one patient profile
 public function patient()
 {
@@ -57,4 +59,17 @@ public function doctor()
 {
     return $this->hasOne(Doctor::class);
 }
+=======
+        // User agar doctor hai to uska doctor profile
+    public function doctor(): HasOne
+    {
+        return $this->hasOne(Doctor::class);
+    }
+
+    // User agar patient hai to uska patient profile
+    public function patient(): HasOne
+    {
+        return $this->hasOne(Patient::class);
+    }
+>>>>>>> origin/staging
 }

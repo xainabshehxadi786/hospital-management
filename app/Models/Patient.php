@@ -1,4 +1,8 @@
 <?php
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/staging
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -8,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Patient extends Model
 {
     protected $fillable = [
+<<<<<<< HEAD
         'user_id',
         'phone',
         'age',
@@ -16,6 +21,14 @@ class Patient extends Model
         'blood_group',
         'address',
         'emergency_contact',
+=======
+        'user_id', 'phone', 'age', 'dob', 'gender',
+        'blood_group', 'address', 'emergency_contact',
+    ];
+
+    protected $casts = [
+        'dob' => 'date',
+>>>>>>> origin/staging
     ];
 
     public function user(): BelongsTo
@@ -32,4 +45,8 @@ class Patient extends Model
     {
         return $this->hasMany(MedicalFile::class);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/staging

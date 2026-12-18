@@ -53,6 +53,26 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+<<<<<<< HEAD
+=======
+                                @if (!$doctor)
+                    <!-- Login Password (sirf naya doctor banate waqt) -->
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-semibold">Login Password <span class="text-danger">*</span></label>
+                        <input type="password"
+                               class="form-control @error('password') is-invalid @enderror"
+                               id="password" name="password" minlength="8" required>
+                        <small class="text-muted">Minimum 8 characters</small>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-md-6">
+                        <label for="password_confirmation" class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" minlength="8" required>
+                    </div>
+                @endif
+>>>>>>> origin/staging
 
                 <!-- Contact Phone -->
                 <div class="col-md-6">
