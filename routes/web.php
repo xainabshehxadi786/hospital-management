@@ -4,6 +4,9 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
+use App\Http\Controllers\Admin\PatientController as AdminPatientController;
+use App\Http\Controllers\MedicalFileController;
 
 
 /*
@@ -41,14 +44,19 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Doctors (asal CRUD): index, create, store, edit, update, destroy
     Route::resource('doctors', DoctorController::class)->except('show');
 
-    // Patients (abhi frontend, aglay steps ma controller banay ga)
-    Route::get('/patients', fn () => view('admin.patients.index'))->name('patients.index');
-    Route::get('/patients/{id}', fn ($id = 1) => view('admin.patients.show', ['id' => $id]))->name('patients.show');
+       // Patients
+    Route::get('/patients', [AdminPatientController::class, 'index'])->name('patients.index');
+    Route::get('/patients/{patient}', [AdminPatientController::class, 'show'])->name('patients.show');
 
-    // Appointments (abhi frontend)
-    Route::get('/appointments', fn () => view('admin.appointments.index'))->name('appointments.index');
-    Route::get('/appointments/{id}', fn ($id = 1) => view('admin.appointments.show', ['id' => $id]))->name('appointments.show');
+    // Appointments
+    Route::get('/appointments', [AdminAppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('/appointments/{appointment}', [AdminAppointmentController::class, 'show'])->name('appointments.show');
+    Route::post('/appointments/{appointment}/approve', [AdminAppointmentController::class, 'approve'])->name('appointments.approve');
+    Route::post('/appointments/{appointment}/reject', [AdminAppointmentController::class, 'reject'])->name('appointments.reject');
 });
+// Medical file download (controller khud check karta hai ky kis ko haq hai)
+Route::get('/files/{file}', [MedicalFileController::class, 'download'])
+    ->middleware('auth')->name('files.download');
 
 // ------------------------- Module 2: Doctor -------------------------
 Route::middleware(['auth', 'doctor'])->prefix('doctor')->name('doctor.')->group(function () {

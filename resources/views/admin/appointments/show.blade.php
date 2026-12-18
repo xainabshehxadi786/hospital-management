@@ -4,59 +4,6 @@
 @section('page-title', 'Appointment Inspection & Actions')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointment = [
-        'id' => 'APT-1089',
-        'status' => 'pending',
-        'created_at' => '2026-11-20 14:22:00',
-        'scheduled_date' => '2026-11-23',
-        'scheduled_time' => '10:30 AM',
-        'consultation_type' => 'In-Person Consultation (Room 304, Cardiology Wing)',
-        'fee' => '$150.00',
-        'reason' => 'Patient reports recurring palpitations and shortness of breath during light morning walks over the past two weeks. Requests an ECG review and clinical guidance on blood pressure medication dosage adjustment.',
-        
-        // Patient Details
-        'patient' => [
-            'id' => 'PAT-1001',
-            'numeric_id' => 1,
-            'name' => 'Sarah Jenkins',
-            'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
-            'email' => 'sarah.j@gmail.com',
-            'phone' => '+1 (555) 321-7654',
-            'age' => 28,
-            'gender' => 'Female',
-            'blood_group' => 'O+',
-        ],
-
-        // Doctor Details
-        'doctor' => [
-            'id' => 1,
-            'name' => 'Dr. Alexander Reed',
-            'avatar' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=150&q=80',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'department' => 'Cardiovascular Medicine',
-            'phone' => '+1 (555) 234-5678',
-        ],
-
-        // Attached Medical Files
-        'files' => [
-            [
-                'name' => 'Previous_ECG_Reading_Nov2026.pdf',
-                'size' => '2.8 MB',
-                'type' => 'Electrocardiogram',
-                'uploaded_by' => 'Patient Upload'
-            ],
-            [
-                'name' => 'Blood_Lipid_Panel_Report.pdf',
-                'size' => '1.4 MB',
-                'type' => 'Lab Results',
-                'uploaded_by' => 'Patient Upload'
-            ]
-        ]
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -65,6 +12,7 @@
     'breadcrumbs' => ['Dashboard' => route('admin.dashboard'), 'Appointments' => route('admin.appointments.index'), $appointment['id'] => '#']
 ])
 
+@if ($appointment['status'] === 'pending')
 <!-- Action Banner if Status is Pending -->
 <div class="card border-0 shadow-sm mb-4 border-start border-4 border-warning">
     <div class="card-body p-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -79,10 +27,13 @@
         </div>
         <div class="d-flex gap-2">
             <!-- Approve Button -->
-            <button type="button" class="btn btn-success d-inline-flex align-items-center gap-1 px-3" onclick="alert('Appointment {{ $appointment['id'] }} approved successfully!')">
+            <form method="POST" action="{{ route('admin.appointments.approve', $appointment['numeric_id']) }}">
+    @csrf
+            <button type="submit" class="btn btn-success d-inline-flex align-items-center gap-1 px-3">
                 <i class="bi bi-check-circle"></i>
                 <span>Approve Booking</span>
             </button>
+            </form>
             <!-- Reject Button with Modal Trigger -->
             <button type="button" class="btn btn-danger d-inline-flex align-items-center gap-1 px-3" data-bs-toggle="modal" data-bs-target="#adminRejectModalDetail">
                 <i class="bi bi-x-circle"></i>
@@ -91,6 +42,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <div class="row g-4">
     <!-- Left Column: Patient & Doctor Cards -->
@@ -222,9 +174,9 @@
                                     <small class="text-muted">{{ $doc['type'] }} • {{ $doc['size'] }} • {{ $doc['uploaded_by'] }}</small>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-sm btn-light border" onclick="alert('Downloading {{ $doc['name'] }}...');">
+                            <a href="{{ $doc['url'] }}" class="btn btn-sm btn-light border">
                                 <i class="bi bi-download me-1"></i> Download
-                            </button>
+                            </a>
                         </div>
                     @endforeach
                 </div>
@@ -245,7 +197,7 @@
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form method="POST" action="#">
+            <form method="POST" action="{{ route('admin.appointments.reject', $appointment['numeric_id']) }}">
                 @csrf
                 <div class="modal-body py-3">
                     <p class="small text-secondary mb-3">
