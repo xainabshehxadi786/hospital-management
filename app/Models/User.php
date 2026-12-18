@@ -46,4 +46,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    // User has one patient profile
+public function patient()
+{
+    return $this->hasOne(Patient::class);
+}
+
+// User has one doctor profile
+public function doctor()
+{
+    return $this->hasOne(Doctor::class);
+}
 }
