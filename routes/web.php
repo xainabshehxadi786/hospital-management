@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
@@ -6,6 +5,7 @@ use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
 use App\Http\Controllers\MedicalFileController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Patient\AppointmentController as PatientAppointmentController;
 use App\Http\Controllers\Patient\DashboardController as PatientDashboardController;
 use App\Http\Controllers\Patient\ProfileController as PatientProfileController;
 use App\Http\Controllers\ProfileController;
@@ -77,9 +77,12 @@ Route::middleware(['auth', 'doctor'])->prefix('doctor')->name('doctor.')->group(
 Route::middleware(['auth', 'role:user'])->prefix('patient')->name('patient.')->group(function () {
     Route::get('/', [PatientDashboardController::class, 'index'])->name('dashboard');
 
-    // Still frontend only; these will be replaced with controllers one by one
+    // Appointments
+    // Index and show are still frontend only; Task 4 will replace them with the controller
+    // 'create' must stay above '{id}' so "create" is not treated as an ID
     Route::get('/appointments', fn () => view('patient.appointments.index'))->name('appointments.index');
-    Route::get('/appointments/create', fn () => view('patient.appointments.create'))->name('appointments.create');
+    Route::get('/appointments/create', [PatientAppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('/appointments', [PatientAppointmentController::class, 'store'])->name('appointments.store');
     Route::get('/appointments/{id}', fn ($id = 1) => view('patient.appointments.show', ['id' => $id]))->name('appointments.show');
 
     // Profile, medical files and password

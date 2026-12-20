@@ -4,6 +4,12 @@
 @section('page-title', 'Patient Health Center')
 
 @section('content')
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 @php
     // Display ID like PAT-0001, built from the real patient record
     $patientCode = 'PAT-' . str_pad($patient->id, 4, '0', STR_PAD_LEFT);
