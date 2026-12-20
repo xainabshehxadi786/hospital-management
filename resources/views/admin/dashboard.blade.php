@@ -4,68 +4,7 @@
 @section('page-title', 'Hospital Executive Dashboard')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $stats = [
-        'total_doctors' => 48,
-        'total_patients' => 1250,
-        'total_appointments' => 3840,
-        'pending_appointments' => 14,
-    ];
 
-    $recentAppointments = [
-        [
-            'id' => 'APT-1089',
-            'patient_name' => 'Sarah Jenkins',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80',
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'status' => 'pending',
-        ],
-        [
-            'id' => 'APT-1088',
-            'patient_name' => 'Michael Chen',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-            'doctor_name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'date' => '2026-11-23',
-            'time' => '11:15 AM',
-            'status' => 'approved',
-        ],
-        [
-            'id' => 'APT-1087',
-            'patient_name' => 'David Miller',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80',
-            'doctor_name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'date' => '2026-11-22',
-            'time' => '02:00 PM',
-            'status' => 'completed',
-        ],
-        [
-            'id' => 'APT-1086',
-            'patient_name' => 'Jessica Taylor',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80',
-            'doctor_name' => 'Dr. Sophia Patel',
-            'specialty' => 'Neurology',
-            'date' => '2026-11-21',
-            'time' => '04:30 PM',
-            'status' => 'rejected',
-        ],
-        [
-            'id' => 'APT-1085',
-            'patient_name' => 'Robert Wilson',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=80&q=80',
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'date' => '2026-11-21',
-            'time' => '09:00 AM',
-            'status' => 'approved',
-        ],
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -197,9 +136,7 @@
                                     @include('partials.status-badge', ['status' => $apt['status']])
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.appointments.show', 1) }}" class="btn btn-sm btn-light border" title="Review Appointment">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
+                                    <a href="{{ route('admin.appointments.show', $apt['numeric_id']) }}" class="btn btn-sm btn-light border" title="Review Appointment">
                                 </td>
                             </tr>
                         @endforeach
@@ -253,41 +190,34 @@
             </div>
         </div>
 
-        <!-- Hospital Daily Capacity / Department Overview -->
+               <!-- Appointments by Specialty (asal data) -->
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3 border-bottom">
-                <h6 class="fw-bold mb-0 text-dark">Department Occupancy</h6>
+                <h6 class="fw-bold mb-0 text-dark">Appointments by Specialty</h6>
             </div>
             <div class="card-body">
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between small fw-semibold mb-1">
-                        <span>Cardiology Clinic</span>
-                        <span class="text-hms">85% Capacity</span>
-                    </div>
-                    <div class="progress" style="height: 6px;">
-                        <div class="progress-bar bg-hms" role="progressbar" style="width: 85%"></div>
-                    </div>
-                </div>
+                @php
+                    $barColors = ['bg-hms', 'bg-success', 'bg-warning', 'bg-info'];
+                @endphp
 
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between small fw-semibold mb-1">
-                        <span>Pediatrics OPD</span>
-                        <span class="text-success">60% Capacity</span>
+                @forelse ($specialtyStats as $i => $row)
+                    @php
+                        $percent = $stats['total_appointments'] > 0
+                            ? round($row->total / $stats['total_appointments'] * 100)
+                            : 0;
+                    @endphp
+                    <div class="{{ $loop->last ? 'mb-0' : 'mb-3' }}">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>{{ $row->specialty }}</span>
+                            <span class="text-muted">{{ $row->total }} ({{ $percent }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar {{ $barColors[$i % 4] }}" role="progressbar" style="width: {{ $percent }}%"></div>
+                        </div>
                     </div>
-                    <div class="progress" style="height: 6px;">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: 60%"></div>
-                    </div>
-                </div>
-
-                <div class="mb-0">
-                    <div class="d-flex justify-content-between small fw-semibold mb-1">
-                        <span>Neurology & MRI Unit</span>
-                        <span class="text-warning">92% Capacity</span>
-                    </div>
-                    <div class="progress" style="height: 6px;">
-                        <div class="progress-bar bg-warning" role="progressbar" style="width: 92%"></div>
-                    </div>
-                </div>
+                @empty
+                    <p class="text-muted small mb-0">No appointments booked yet.</p>
+                @endforelse
             </div>
         </div>
     </div>

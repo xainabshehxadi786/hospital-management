@@ -4,63 +4,7 @@
 @section('page-title', 'My Patient Roster')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $patients = [
-        [
-            'id' => 'PAT-1001',
-            'numeric_id' => 1,
-            'name' => 'Sarah Jenkins',
-            'age' => 28,
-            'gender' => 'Female',
-            'phone' => '+1 (555) 321-7654',
-            'blood_group' => 'O+',
-            'total_visits' => 4,
-            'last_visit' => '2026-11-23',
-            'primary_concern' => 'Cardiovascular follow-up & hypertension',
-            'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
-        ],
-        [
-            'id' => 'PAT-1007',
-            'numeric_id' => 7,
-            'name' => 'James Peterson',
-            'age' => 46,
-            'gender' => 'Male',
-            'phone' => '+1 (555) 876-1234',
-            'blood_group' => 'A+',
-            'total_visits' => 2,
-            'last_visit' => '2026-11-23',
-            'primary_concern' => 'Holter monitor test interpretation',
-            'avatar' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80',
-        ],
-        [
-            'id' => 'PAT-1012',
-            'numeric_id' => 12,
-            'name' => 'Linda Rodriguez',
-            'age' => 55,
-            'gender' => 'Female',
-            'phone' => '+1 (555) 456-7890',
-            'blood_group' => 'B+',
-            'total_visits' => 6,
-            'last_visit' => '2026-11-22',
-            'primary_concern' => 'Post-stent coronary evaluation',
-            'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-        ],
-        [
-            'id' => 'PAT-1015',
-            'numeric_id' => 15,
-            'name' => 'Daniel Scott',
-            'age' => 39,
-            'gender' => 'Male',
-            'phone' => '+1 (555) 890-1234',
-            'blood_group' => 'O-',
-            'total_visits' => 3,
-            'last_visit' => '2026-11-15',
-            'primary_concern' => 'Preventive stress test screening',
-            'avatar' => 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=100&q=80',
-        ],
-    ];
-@endphp
+
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -135,7 +79,7 @@
                             </small>
                         </td>
                         <td class="text-end">
-                            <button type="button" class="btn btn-sm btn-hms-outline" onclick="openPatientHistoryModal('{{ $pat['name'] }}', '{{ $pat['id'] }}', '{{ $pat['primary_concern'] }}', '{{ $pat['total_visits'] }}')">
+                            <button type="button" class="btn btn-sm btn-hms-outline" onclick="openPatientHistoryModal(@js($pat))">
                                 <i class="bi bi-clock-history me-1"></i> View History
                             </button>
                         </td>
@@ -187,28 +131,11 @@
                 </div>
 
                 <h6 class="fw-bold text-dark mb-2">Previous Consultation Timeline</h6>
-                <ul class="list-group list-group-flush border rounded-3">
-                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 small">
-                        <div>
-                            <strong class="d-block text-dark">Follow-up ECG & Blood Pressure Check</strong>
-                            <small class="text-muted">Prescribed Amlodipine 5mg • Notes: Stable vital readings</small>
-                        </div>
-                        <span class="text-muted">Aug 15, 2026</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center py-2 small">
-                        <div>
-                            <strong class="d-block text-dark">Initial Outpatient Cardiology Consultation</strong>
-                            <small class="text-muted">Diagnostic lab work ordered • Resting heart rate 94 bpm</small>
-                        </div>
-                        <span class="text-muted">Apr 10, 2026</span>
-                    </li>
-                </ul>
+                <ul class="list-group list-group-flush border rounded-3" id="histTimeline"></ul>
             </div>
             <div class="modal-footer bg-light">
                 <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Close</button>
-                <a href="{{ route('doctor.appointments.create', 1) ?? '#' }}" class="btn btn-hms" onclick="alert('Creating follow-up appointment slot...')">
-                    <i class="bi bi-calendar-plus me-1"></i> Schedule Follow-up
-                </a>
+                
             </div>
         </div>
     </div>
@@ -216,13 +143,38 @@
 
 @push('scripts')
 <script>
-    function openPatientHistoryModal(name, id, concern, visits) {
-        document.getElementById('histPatientName').innerText = name;
-        document.getElementById('histPatientId').innerText = 'File ID: ' + id;
-        document.getElementById('histConcernText').innerText = concern;
-        document.getElementById('histVisitsCount').innerText = visits + ' Total Visits Logged';
-        const modal = new bootstrap.Modal(document.getElementById('patientHistoryModal'));
-        modal.show();
+    function openPatientHistoryModal(p) {
+        document.getElementById('histPatientName').innerText = p.name;
+        document.getElementById('histPatientId').innerText = 'File ID: ' + p.id;
+        document.getElementById('histConcernText').innerText = p.primary_concern;
+        document.getElementById('histVisitsCount').innerText = p.total_visits + ' Total Visits Logged';
+
+        const list = document.getElementById('histTimeline');
+        list.innerHTML = '';
+        p.history.forEach(function (h) {
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center py-2 small';
+
+            const left = document.createElement('div');
+            const title = document.createElement('strong');
+            title.className = 'd-block text-dark';
+            title.textContent = h.title;
+            const note = document.createElement('small');
+            note.className = 'text-muted';
+            note.textContent = h.note;
+            left.appendChild(title);
+            left.appendChild(note);
+
+            const date = document.createElement('span');
+            date.className = 'text-muted';
+            date.textContent = h.date;
+
+            li.appendChild(left);
+            li.appendChild(date);
+            list.appendChild(li);
+        });
+
+        new bootstrap.Modal(document.getElementById('patientHistoryModal')).show();
     }
 </script>
 @endpush

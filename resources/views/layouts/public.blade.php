@@ -29,18 +29,7 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <span><i class="bi bi-clock-fill text-hms-accent me-1"></i> Mon - Sun: 24 Hours Open</span>
-                <!-- Quick Demo Portal Switcher -->
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-light dropdown-toggle py-0 px-2 small" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-badge me-1"></i> Demo Portals
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
-                        <li><h6 class="dropdown-header">Switch Portal Preview</h6></li>
-                        <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="bi bi-shield-lock me-2 text-primary"></i>Admin Portal</a></li>
-                        <li><a class="dropdown-item" href="{{ route('doctor.dashboard') }}"><i class="bi bi-heart-pulse me-2 text-success"></i>Doctor Portal</a></li>
-                        <li><a class="dropdown-item" href="{{ route('patient.dashboard') }}"><i class="bi bi-person-circle me-2 text-info"></i>Patient Portal</a></li>
-                    </ul>
-                </div>
+               
             </div>
         </div>
     </div>
@@ -83,10 +72,12 @@
 
                 <!-- Action & Auth Buttons -->
                 <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                    <a href="{{ route('patient.appointments.create') }}" class="btn btn-hms d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-calendar-check"></i>
-                        <span>Book Appointment</span>
-                    </a>
+                    @if (!auth()->check() || auth()->user()->hasRole('user'))
+                        <a href="{{ route('patient.appointments.create') }}" class="btn btn-hms d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Book Appointment</span>
+                        </a>
+                    @endif
 
                     @auth
                         <!-- Authenticated User Dropdown -->
@@ -96,8 +87,14 @@
                                 <span>{{ Auth::user()->name }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li><a class="dropdown-item" href="{{ route('patient.dashboard') }}"><i class="bi bi-grid me-2"></i>My Dashboard</a></li>
-                                <li><a class="dropdown-item" href="{{ route('patient.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('dashboard') }}"><i class="bi bi-grid me-2"></i>My Dashboard</a></li>
+                                    @if (auth()->user()->hasRole('user'))
+                                        <li><a class="dropdown-item" href="{{ route('patient.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                    @elseif (auth()->user()->hasRole('doctor'))
+                                        <li><a class="dropdown-item" href="{{ route('doctor.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                    @else
+                                        <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Account Settings</a></li>
+                                    @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}">
