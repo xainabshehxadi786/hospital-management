@@ -4,95 +4,14 @@
 @section('page-title', 'Patient Chart & History')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $patient = [
-        'id' => 'PAT-1001',
-        'name' => 'Sarah Jenkins',
-        'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-        'email' => 'sarah.j@gmail.com',
-        'phone' => '+1 (555) 321-7654',
-        'age' => 28,
-        'gender' => 'Female',
-        'blood_group' => 'O+',
-        'dob' => '1998-05-14',
-        'emergency_contact' => 'Mark Jenkins (Spouse) - +1 (555) 987-1234',
-        'address' => '450 Maple Avenue, Apt 3B, Springfield, IL',
-        'registered_date' => '2025-03-14',
-        'allergies' => 'Penicillin, Shellfish',
-        'chronic_conditions' => 'Mild Asthma',
-    ];
 
-    $appointmentHistory = [
-        [
-            'id' => 'APT-1089',
-            'doctor' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'reason' => 'Quarterly ECG & cardiovascular follow-up for chest tightness.',
-            'status' => 'pending',
-        ],
-        [
-            'id' => 'APT-0945',
-            'doctor' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'date' => '2026-08-15',
-            'time' => '02:00 PM',
-            'reason' => 'Initial consultation for elevated pulse rate and fatigue.',
-            'status' => 'completed',
-        ],
-        [
-            'id' => 'APT-0812',
-            'doctor' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'date' => '2026-04-10',
-            'time' => '11:00 AM',
-            'reason' => 'Annual family health screening and vaccination records update.',
-            'status' => 'completed',
-        ],
-    ];
-
-    $medicalFiles = [
-        [
-            'title' => 'Cardiac_ECG_Report_Aug2026.pdf',
-            'type' => 'Diagnostic Laboratory',
-            'date' => '2026-08-15',
-            'size' => '2.4 MB',
-            'icon' => 'bi-file-earmark-pdf-fill text-danger'
-        ],
-        [
-            'title' => 'Chest_XRay_Digital_Scan.png',
-            'type' => 'Radiology & Imaging',
-            'date' => '2026-08-15',
-            'size' => '5.8 MB',
-            'icon' => 'bi-file-earmark-image-fill text-primary'
-        ],
-        [
-            'title' => 'Complete_Blood_Count_CBC.pdf',
-            'type' => 'Pathology Report',
-            'date' => '2026-04-10',
-            'size' => '1.1 MB',
-            'icon' => 'bi-file-earmark-pdf-fill text-danger'
-        ],
-        [
-            'title' => 'Prescription_Dr_Reed_Aug2026.pdf',
-            'type' => 'Clinical Prescription',
-            'date' => '2026-08-16',
-            'size' => '650 KB',
-            'icon' => 'bi-file-earmark-text-fill text-success'
-        ],
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
     'title' => 'Patient File: ' . $patient['name'],
     'subtitle' => 'Comprehensive medical record, consultation history, and attached diagnostic test results.',
     'breadcrumbs' => ['Dashboard' => route('admin.dashboard'), 'Patients' => route('admin.patients.index'), $patient['id'] => '#'],
-    'actionText' => 'Book Appointment for Patient',
-    'actionUrl' => route('patient.appointments.create'),
-    'actionIcon' => 'bi bi-calendar-plus'
+    
 ])
 
 <div class="row g-4">
@@ -249,7 +168,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex gap-1 ms-2">
-                                    <a href="#" class="btn btn-sm btn-light border" title="Download File" onclick="event.preventDefault(); alert('Downloading {{ $file['title'] }}...');">
+                                    <a href="{{ $file['url'] }}" class="btn btn-sm btn-light border" title="Download File">
                                         <i class="bi bi-download"></i>
                                     </a>
                                 </div>

@@ -4,76 +4,7 @@
 @section('page-title', 'Patient Registry')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $patients = [
-        [
-            'id' => 'PAT-1001',
-            'numeric_id' => 1,
-            'name' => 'Sarah Jenkins',
-            'email' => 'sarah.j@gmail.com',
-            'phone' => '+1 (555) 321-7654',
-            'age' => 28,
-            'gender' => 'Female',
-            'blood_group' => 'O+',
-            'registered_date' => '2025-03-14',
-            'total_appointments' => 4,
-            'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 'PAT-1002',
-            'numeric_id' => 2,
-            'name' => 'Michael Chen',
-            'email' => 'mchen@yahoo.com',
-            'phone' => '+1 (555) 432-8765',
-            'age' => 34,
-            'gender' => 'Male',
-            'blood_group' => 'A+',
-            'registered_date' => '2025-06-20',
-            'total_appointments' => 2,
-            'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 'PAT-1003',
-            'numeric_id' => 3,
-            'name' => 'David Miller',
-            'email' => 'david.m@outlook.com',
-            'phone' => '+1 (555) 543-9876',
-            'age' => 45,
-            'gender' => 'Male',
-            'blood_group' => 'B-',
-            'registered_date' => '2025-08-05',
-            'total_appointments' => 6,
-            'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 'PAT-1004',
-            'numeric_id' => 4,
-            'name' => 'Jessica Taylor',
-            'email' => 'jtaylor@gmail.com',
-            'phone' => '+1 (555) 654-0987',
-            'age' => 31,
-            'gender' => 'Female',
-            'blood_group' => 'AB+',
-            'registered_date' => '2025-09-12',
-            'total_appointments' => 1,
-            'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 'PAT-1005',
-            'numeric_id' => 5,
-            'name' => 'Robert Wilson',
-            'email' => 'rwilson@outlook.com',
-            'phone' => '+1 (555) 765-1098',
-            'age' => 52,
-            'gender' => 'Male',
-            'blood_group' => 'O-',
-            'registered_date' => '2025-10-02',
-            'total_appointments' => 3,
-            'avatar' => 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80',
-        ],
-    ];
-@endphp
+
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -182,9 +113,11 @@
         </table>
     </div>
 
-    <!-- Pagination UI Partial -->
-    <div class="p-3">
-        @include('partials.pagination', ['start' => 1, 'end' => 5, 'total' => 1250])
+    <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 border-top">
+        <small class="text-muted">
+            Showing {{ $patients->firstItem() ?? 0 }} to {{ $patients->lastItem() ?? 0 }} of {{ $patients->total() }} patients
+        </small>
+        {{ $patients->links() }}
     </div>
 </div>
 @endsection
