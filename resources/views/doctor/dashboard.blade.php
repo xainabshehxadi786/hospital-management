@@ -4,89 +4,12 @@
 @section('page-title', 'Clinical Practice Dashboard')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $doctorStats = [
-        'today_appointments' => 6,
-        'total_patients' => 420,
-        'upcoming_appointments' => 18,
-        'completed_consultations' => 396,
-    ];
 
-    $todayAppointments = [
-        [
-            'id' => 'APT-1089',
-            'numeric_id' => 1,
-            'time' => '10:30 AM',
-            'patient_name' => 'Sarah Jenkins',
-            'patient_phone' => '+1 (555) 321-7654',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Quarterly ECG & hypertension check',
-            'status' => 'pending',
-            'type' => 'In-Person',
-        ],
-        [
-            'id' => 'APT-1090',
-            'numeric_id' => 2,
-            'time' => '11:15 AM',
-            'patient_name' => 'James Peterson',
-            'patient_phone' => '+1 (555) 876-1234',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Holter monitor test interpretation',
-            'status' => 'approved',
-            'type' => 'In-Person',
-        ],
-        [
-            'id' => 'APT-1091',
-            'numeric_id' => 3,
-            'time' => '02:00 PM',
-            'patient_name' => 'Linda Rodriguez',
-            'patient_phone' => '+1 (555) 456-7890',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Post-stent placement 6-month evaluation',
-            'status' => 'approved',
-            'type' => 'In-Person',
-        ],
-    ];
-
-    $upcomingAppointments = [
-        [
-            'id' => 'APT-1094',
-            'numeric_id' => 4,
-            'date' => '2026-11-24',
-            'time' => '09:30 AM',
-            'patient_name' => 'Daniel Scott',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Cardiac stress test prep & consultation',
-            'status' => 'approved',
-        ],
-        [
-            'id' => 'APT-1095',
-            'numeric_id' => 5,
-            'date' => '2026-11-24',
-            'time' => '11:00 AM',
-            'patient_name' => 'Emma Watson Jr.',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Family cardiology genetics screening',
-            'status' => 'pending',
-        ],
-        [
-            'id' => 'APT-1096',
-            'numeric_id' => 6,
-            'date' => '2026-11-25',
-            'time' => '03:15 PM',
-            'patient_name' => 'George Harrison',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
-            'reason' => 'Cholesterol management plan revision',
-            'status' => 'approved',
-        ],
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
-    'title' => 'Welcome back, Dr. Alexander Reed',
-    'subtitle' => 'Cardiology Outpatient Clinic • Room 304, Medical Wing A',
+        'title' => 'Welcome back, ' . auth()->user()->name,
+    'subtitle' => (auth()->user()->doctor->specialty ?? 'Specialist') . ' • ' . (auth()->user()->doctor->qualification ?? ''),
     'breadcrumbs' => ['Home' => route('home'), 'Doctor Dashboard' => '#'],
     'actionText' => 'View Full Schedule',
     'actionUrl' => route('doctor.appointments.index'),

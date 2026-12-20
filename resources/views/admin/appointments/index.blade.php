@@ -4,83 +4,6 @@
 @section('page-title', 'Hospital Appointments Master List')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointments = [
-        [
-            'id' => 'APT-1089',
-            'numeric_id' => 1,
-            'patient_name' => 'Sarah Jenkins',
-            'patient_phone' => '+1 (555) 321-7654',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'reason' => 'Routine follow-up for irregular heartbeat and mild hypertension.',
-            'status' => 'pending',
-            'fee' => '$150',
-        ],
-        [
-            'id' => 'APT-1088',
-            'numeric_id' => 2,
-            'patient_name' => 'Michael Chen',
-            'patient_phone' => '+1 (555) 432-8765',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-            'doctor_name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'date' => '2026-11-23',
-            'time' => '11:15 AM',
-            'reason' => 'Child vaccination booster schedule & growth checkup.',
-            'status' => 'approved',
-            'fee' => '$120',
-        ],
-        [
-            'id' => 'APT-1087',
-            'numeric_id' => 3,
-            'patient_name' => 'David Miller',
-            'patient_phone' => '+1 (555) 543-9876',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
-            'doctor_name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'date' => '2026-11-22',
-            'time' => '02:00 PM',
-            'reason' => 'Post-op knee ligament rehabilitation assessment.',
-            'status' => 'completed',
-            'fee' => '$180',
-        ],
-        [
-            'id' => 'APT-1086',
-            'numeric_id' => 4,
-            'patient_name' => 'Jessica Taylor',
-            'patient_phone' => '+1 (555) 654-0987',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80',
-            'doctor_name' => 'Dr. Sophia Patel',
-            'specialty' => 'Neurology',
-            'date' => '2026-11-21',
-            'time' => '04:30 PM',
-            'reason' => 'Persistent migraine aura symptoms & light sensitivity.',
-            'status' => 'rejected',
-            'fee' => '$200',
-        ],
-        [
-            'id' => 'APT-1085',
-            'numeric_id' => 5,
-            'patient_name' => 'Robert Wilson',
-            'patient_phone' => '+1 (555) 765-1098',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=100&q=80',
-            'doctor_name' => 'Dr. James Martinez',
-            'specialty' => 'Dermatology',
-            'date' => '2026-11-24',
-            'time' => '09:00 AM',
-            'reason' => 'Skin lesion biopsy examination follow-up.',
-            'status' => 'approved',
-            'fee' => '$130',
-        ],
-    ];
-
-    $doctorsList = ['Dr. Alexander Reed', 'Dr. Emily Watson', 'Dr. Marcus Vance', 'Dr. Sophia Patel', 'Dr. James Martinez'];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -186,11 +109,14 @@
 
                                 @if ($apt['status'] == 'pending')
                                     <!-- Quick Approve Button -->
-                                    <button type="button" class="btn btn-light border text-success" title="Quick Approve" onclick="alert('Appointment {{ $apt['id'] }} marked Approved!')">
-                                        <i class="bi bi-check-lg"></i>
-                                    </button>
+                                    <form method="POST" action="{{ route('admin.appointments.approve', $apt['numeric_id']) }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-light border text-success" title="Quick Approve">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
                                     <!-- Quick Reject Button -->
-                                    <button type="button" class="btn btn-light border text-danger" title="Reject Request" onclick="openAdminRejectModal('{{ $apt['id'] }}', '{{ $apt['patient_name'] }}')">
+                                    <button type="button" class="btn btn-light border text-danger" title="Reject Request" onclick="openAdminRejectModal(@js($apt['id']), @js($apt['patient_name']), @js(route('admin.appointments.reject', $apt['numeric_id'])))">
                                         <i class="bi bi-x-lg"></i>
                                     </button>
                                 @endif
@@ -212,9 +138,12 @@
     </div>
 
     <!-- Pagination UI Partial -->
-    <div class="p-3">
-        @include('partials.pagination', ['start' => 1, 'end' => 5, 'total' => 3840])
-    </div>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 border-top pt-3">
+    <small class="text-muted">
+        Showing {{ $appointments->firstItem() ?? 0 }} to {{ $appointments->lastItem() ?? 0 }} of {{ $appointments->total() }} appointments
+    </small>
+    {{ $appointments->links() }}
+</div>
 </div>
 
 <!-- Rejection Reason Modal -->
@@ -227,7 +156,7 @@
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form method="POST" action="#">
+            <form method="POST" action="#" id="adminRejectForm">
                 @csrf
                 <div class="modal-body py-3">
                     <p class="small text-secondary mb-3" id="adminRejectModalSubtitle">
@@ -249,10 +178,10 @@
 
 @push('scripts')
 <script>
-    function openAdminRejectModal(aptId, patientName) {
+    function openAdminRejectModal(aptId, patientName, actionUrl) {
         document.getElementById('adminRejectModalSubtitle').innerText = 'Rejecting appointment ' + aptId + ' for patient ' + patientName + '.';
-        const modal = new bootstrap.Modal(document.getElementById('adminRejectModal'));
-        modal.show();
+        document.getElementById('adminRejectForm').action = actionUrl;
+        new bootstrap.Modal(document.getElementById('adminRejectModal')).show();
     }
 </script>
 @endpush

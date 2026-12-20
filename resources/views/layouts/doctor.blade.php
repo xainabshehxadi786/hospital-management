@@ -1,3 +1,7 @@
+ @php
+    $me = auth()->user();
+    $myPhoto = $me->doctor?->photo_url;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +23,7 @@
     @stack('styles')
 </head>
 <body>
+   
 
     <div class="panel-wrapper">
         <!-- Mobile Sidebar Backdrop -->
@@ -87,34 +92,24 @@
                     </a>
                 </li>
 
-                <!-- Demo Switchers -->
-                <li class="nav-item">
-                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-shield-lock"></i>
-                        <span>Admin Portal</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('patient.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-person-circle"></i>
-                        <span>Patient Portal</span>
-                    </a>
-                </li>
-            </ul>
+                
 
             <!-- Sidebar Doctor Mini Card -->
             <div class="p-3 border-top bg-light">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=80&q=80" alt="Doctor" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
+                        <img src="{{ $myPhoto }}" alt="{{ $me->name }}" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
                         <div class="lh-1">
-                            <span class="d-block fw-bold text-dark small">Dr. Alex Reed</span>
-                            <small class="text-success fw-medium" style="font-size: 0.72rem;"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Active Now</small>
+                            <span class="d-block fw-bold text-dark small">{{ $me->name }}</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">{{ $me->doctor?->specialty }}</small>
                         </div>
                     </div>
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary" title="Exit">
-                        <i class="bi bi-box-arrow-right"></i>
-                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign Out">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -133,16 +128,13 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-success-subtle text-success border border-success-subtle d-none d-md-inline-flex align-items-center gap-1 px-2 py-1">
-                        <i class="bi bi-check-circle-fill"></i> In Consultation Hours
-                    </span>
+                    
 
                     <!-- Doctor Profile Dropdown -->
                     <div class="dropdown">
                         <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=80&q=80" alt="Dr. Alexander Reed" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-                            <span class="fw-semibold small d-none d-md-inline text-dark">Dr. Alexander Reed</span>
-                            <i class="bi bi-chevron-down small text-muted"></i>
+                            <img src="{{ $myPhoto }}" alt="{{ $me->name }}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                            <span class="fw-semibold small d-none d-md-inline text-dark">{{ $me->name }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <li><a class="dropdown-item" href="{{ route('doctor.profile') }}"><i class="bi bi-person-gear me-2"></i>My Profile</a></li>
@@ -150,10 +142,13 @@
                             <li><a class="dropdown-item" href="{{ route('home') }}"><i class="bi bi-globe me-2"></i>Public Site</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="{{ route('login') }}">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
-                                </a>
-                            </li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    </button>
+                                </form>
+                            </li>   
                         </ul>
                     </div>
                 </div>
