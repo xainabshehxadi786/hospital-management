@@ -1,48 +1,9 @@
 @extends('layouts.patient')
 
-@section('title', 'Appointment Details - APT-1089')
+@section('title', 'Appointment Details')
 @section('page-title', 'My Appointment Details')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointment = [
-        'id' => 'APT-1089',
-        'status' => 'pending',
-        'booked_on' => '2026-11-20 14:22:00',
-        'scheduled_date' => '2026-11-23',
-        'scheduled_time' => '10:30 AM',
-        'venue' => 'Cardiology OPD, Room 304, Medical Wing A',
-        'fee' => '$150.00',
-        
-        'doctor' => [
-            'name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology & Heart Care',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'phone' => '+1 (555) 234-5678',
-            'email' => 'alex.reed@medicare.org',
-            'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=150&q=80',
-        ],
-
-        'symptoms' => 'Patient reports recurring palpitations and shortness of breath during light morning walks over the past two weeks. Requests an ECG review and clinical guidance on blood pressure medication dosage adjustment.',
-
-        'files' => [
-            [
-                'name' => 'Home_Blood_Pressure_Log_Nov2026.pdf',
-                'size' => '1.2 MB',
-                'date' => '2026-11-20'
-            ],
-            [
-                'name' => 'Recent_ECG_Strip_Scan.pdf',
-                'size' => '3.4 MB',
-                'date' => '2026-11-18'
-            ]
-        ],
-
-        'clinical_notes' => null, // Available when completed
-        'prescription' => null,
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -50,6 +11,14 @@
     'subtitle' => 'Booked on ' . date('M d, Y h:i A', strtotime($appointment['booked_on'])),
     'breadcrumbs' => ['Dashboard' => route('patient.dashboard'), 'My Appointments' => route('patient.appointments.index'), $appointment['id'] => '#']
 ])
+
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 
 <div class="row g-4">
     <!-- Left Column: Appointment Schedule & Status -->
@@ -59,6 +28,13 @@
                 <h5 class="fw-bold text-dark mb-0"><i class="bi bi-calendar2-check text-hms me-2"></i>Schedule & Clinic Details</h5>
                 @include('partials.status-badge', ['status' => $appointment['status']])
             </div>
+
+            {{-- Show the reason when the admin rejected this appointment --}}
+            @if ($appointment['status'] === 'rejected' && $appointment['rejection_reason'])
+                <div class="alert alert-danger small">
+                    <strong>Reason for rejection:</strong> {{ $appointment['rejection_reason'] }}
+                </div>
+            @endif
 
             <div class="row g-3 mb-4">
                 <div class="col-sm-6">
@@ -89,7 +65,7 @@
             <h6 class="fw-bold text-dark mb-2">My Stated Symptoms & Reason</h6>
             <div class="p-3 bg-body-tertiary rounded-3 border mb-4">
                 <p class="text-secondary mb-0" style="line-height: 1.6;">
-                    {{ $appointment['symptoms'] }}
+                    {{ $appointment['symptoms'] ?: 'No symptoms provided.' }}
                 </p>
             </div>
 
@@ -100,15 +76,16 @@
                     @foreach ($appointment['files'] as $doc)
                         <div class="p-3 border rounded-3 bg-light d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-3 text-truncate">
-                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-3"></i>
+                                <i class="bi {{ $doc['icon'] }} fs-3"></i>
                                 <div class="lh-sm text-truncate">
                                     <strong class="d-block text-dark small text-truncate">{{ $doc['name'] }}</strong>
                                     <small class="text-muted">{{ $doc['size'] }} • Uploaded: {{ date('M d, Y', strtotime($doc['date'])) }}</small>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-sm btn-light border" onclick="alert('Downloading {{ $doc['name'] }}...');">
+                            <!-- Download is handled by the shared MedicalFileController -->
+                            <a href="{{ $doc['url'] }}" class="btn btn-sm btn-light border" title="Download">
                                 <i class="bi bi-download"></i>
-                            </button>
+                            </a>
                         </div>
                     @endforeach
                 </div>

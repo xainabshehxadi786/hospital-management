@@ -80,11 +80,12 @@ Route::middleware(['auth', 'role:user'])->prefix('patient')->name('patient.')->g
     // Appointments
     // Index and show are still frontend only; Task 4 will replace them with the controller
     // 'create' must stay above '{id}' so "create" is not treated as an ID
-    Route::get('/appointments', fn () => view('patient.appointments.index'))->name('appointments.index');
+      // Appointments ('create' must stay above '{appointment}' so "create" is not treated as an ID)
+    Route::get('/appointments', [PatientAppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/create', [PatientAppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/appointments', [PatientAppointmentController::class, 'store'])->name('appointments.store');
-    Route::get('/appointments/{id}', fn ($id = 1) => view('patient.appointments.show', ['id' => $id]))->name('appointments.show');
-
+    Route::get('/appointments/{appointment}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
+    Route::delete('/appointments/{appointment}', [PatientAppointmentController::class, 'cancel'])->name('appointments.cancel');
     // Profile, medical files and password
     Route::get('/profile', [PatientProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [PatientProfileController::class, 'update'])->name('profile.update');

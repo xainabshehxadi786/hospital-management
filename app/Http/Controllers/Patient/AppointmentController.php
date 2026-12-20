@@ -26,6 +26,19 @@ class AppointmentController extends Controller
         '04:30 PM - 05:00 PM',
     ];
 
+    // ---------- LIST ----------
+    public function index(): View
+    {
+        $appointments = $this->patient()->appointments()
+            ->with('doctor.user')
+            ->latest()
+            ->get()
+            ->map(fn ($a) => $this->row($a))
+            ->all();
+
+        return view('patient.appointments.index', compact('appointments'));
+    }
+
     // ---------- BOOKING FORM ----------
     public function create(Request $request): View
     {
@@ -109,13 +122,96 @@ class AppointmentController extends Controller
             return $appointment;
         });
 
-        return redirect()->route('patient.dashboard')
+        return redirect()->route('patient.appointments.show', $appointment)
             ->with('success', "Appointment {$appointment->code} submitted. You will be notified once it is approved.");
+    }
+
+    // ---------- DETAIL ----------
+    public function show(Appointment $appointment): View
+    {
+        $this->authorizeAppointment($appointment);
+
+        $appointment->load('doctor.user', 'medicalFiles');
+        $doctor = $appointment->doctor;
+
+        // Array shape that the show Blade view expects
+        $details = [
+            'id'               => $appointment->code,
+            'status'           => $appointment->status,
+            'booked_on'        => $appointment->created_at->toDateTimeString(),
+            'scheduled_date'   => $appointment->appointment_date->toDateString(),
+            'scheduled_time'   => $appointment->time_slot,
+            'venue'            => ($doctor?->specialty ?? 'General') . ' OPD',
+            'fee'              => '$' . number_format($doctor?->consultation_fee ?? 0),
+            'symptoms'         => $appointment->symptoms,
+            'rejection_reason' => $appointment->rejection_reason,
+            'doctor'           => [
+                'name'          => $doctor?->user?->name ?? 'N/A',
+                'specialty'     => $doctor?->specialty ?? '',
+                'qualification' => $doctor?->qualification ?? '',
+                'phone'         => $doctor?->phone ?? '-',
+                'email'         => $doctor?->user?->email ?? '-',
+                'photo'         => $doctor?->photo_url,
+            ],
+            // MedicalFile::toRow() (from the shared model) gives name, size, date and download url
+            'files'            => $appointment->medicalFiles->map(fn ($f) => $f->toRow())->all(),
+        ];
+
+        return view('patient.appointments.show', ['appointment' => $details]);
+    }
+
+    // ---------- CANCEL ----------
+    public function cancel(Appointment $appointment): RedirectResponse
+    {
+        $this->authorizeAppointment($appointment);
+
+        if (! $this->canCancel($appointment)) {
+            return back()->with('error', 'This appointment can no longer be cancelled.');
+        }
+
+        // A cancelled appointment no longer blocks the time slot
+        $appointment->update(['status' => 'cancelled']);
+
+        return redirect()->route('patient.appointments.index')
+            ->with('success', "Appointment {$appointment->code} cancelled.");
     }
 
     // ---------- helpers ----------
     private function patient()
     {
         return auth()->user()->patient()->firstOrCreate([]);
+    }
+
+    // Make sure a patient can only view or cancel their own appointments
+    private function authorizeAppointment(Appointment $appointment): void
+    {
+        abort_unless($appointment->patient_id == $this->patient()->id, 403);
+    }
+
+    // Only pending/approved appointments that have not passed yet can be cancelled
+    private function canCancel(Appointment $appointment): bool
+    {
+        return in_array($appointment->status, ['pending', 'approved'])
+            && $appointment->appointment_date->gte(today());
+    }
+
+    // Builds the array shape that the index Blade view expects
+    private function row(Appointment $a): array
+    {
+        $doctor = $a->doctor;
+
+        return [
+            'id'           => $a->code,
+            'numeric_id'   => $a->id,
+            'doctor_name'  => $doctor?->user?->name ?? 'N/A',
+            'specialty'    => $doctor?->specialty ?? '',
+            'doctor_photo' => $doctor?->photo_url,
+            'date'         => $a->appointment_date->toDateString(),
+            'time'         => $a->time_slot,
+            'venue'        => ($doctor?->specialty ?? 'General') . ' OPD',
+            'fee'          => '$' . number_format($doctor?->consultation_fee ?? 0),
+            'status'       => $a->status,
+            'can_cancel'   => $this->canCancel($a),
+        ];
     }
 }
