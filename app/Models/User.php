@@ -47,19 +47,6 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-<<<<<<< HEAD
-    // User has one patient profile
-public function patient()
-{
-    return $this->hasOne(Patient::class);
-}
-
-// User has one doctor profile
-public function doctor()
-{
-    return $this->hasOne(Doctor::class);
-}
-=======
         // User agar doctor hai to uska doctor profile
     public function doctor(): HasOne
     {
@@ -71,5 +58,4 @@ public function doctor()
     {
         return $this->hasOne(Patient::class);
     }
->>>>>>> origin/staging
 }

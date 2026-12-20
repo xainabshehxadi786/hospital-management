@@ -108,8 +108,11 @@
                     <div class="d-flex align-items-center gap-2">
                         <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" alt="Patient" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
                         <div class="lh-1">
-                            <span class="d-block fw-bold text-dark small">Sarah Jenkins</span>
-                            <small class="text-muted" style="font-size: 0.72rem;">Blood: O+ | Age: 28</small>
+                          <span class="d-block fw-bold text-dark small">{{ auth()->user()->name }}</span>
+                            <span class="d-block fw-bold text-dark small">{{ auth()->user()->name }}</span>
+<small class="text-muted" style="font-size: 0.72rem;">
+    Blood: {{ auth()->user()->patient?->blood_group ?? 'N/A' }} | Age: {{ auth()->user()->patient?->age ?? 'N/A' }}
+</small>
                         </div>
                     </div>
                     <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary" title="Exit">
@@ -142,7 +145,7 @@
                     <div class="dropdown">
                         <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" alt="Patient" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-                            <span class="fw-semibold small d-none d-md-inline text-dark">Sarah Jenkins</span>
+                         <span class="fw-semibold small d-none d-md-inline text-dark">{{ auth()->user()->name }}</span>
                             <i class="bi bi-chevron-down small text-muted"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">

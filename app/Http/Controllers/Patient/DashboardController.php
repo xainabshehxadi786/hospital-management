@@ -1,32 +1,51 @@
 <?php
 
+namespace App\Http\Controllers\Patient;
+
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $user = auth()->user();
 
-        $patient = $user->patient;
+        // Get the patient profile, or create an empty one if it is missing
+        $patient = $user->patient()->firstOrCreate([]);
 
-        $appointments = $patient
-            ? $patient->appointments()->with('doctor.user')->latest()->get()
-            : collect();
+        // All appointments of this patient, newest first (with doctor and doctor's user)
+        $appointments = $patient->appointments()
+            ->with('doctor.user')
+            ->latest()
+            ->get();
 
+        // Numbers for the three stat cards at the top
         $patientStats = [
-            'upcoming_appointments' => $appointments->where('status', 'approved')->count(),
+            // Upcoming = approved and the date is today or later
+            'upcoming_appointments'  => $appointments
+                ->where('status', 'approved')
+                ->filter(fn ($a) => $a->appointment_date->gte(today()))
+                ->count(),
+
             'completed_appointments' => $appointments->where('status', 'completed')->count(),
-            'pending_requests' => $appointments->where('status', 'pending')->count(),
+
+            // Pending requests are counted separately, not as upcoming
+            'pending_requests'       => $appointments->where('status', 'pending')->count(),
         ];
 
-        return view('patient.dashboard', compact(
-            'user',
-            'patient',
-            'appointments',
-            'patientStats'
-        ));
+        // Latest 5 appointments, shaped exactly as the Blade table expects
+        $myAppointments = $appointments->take(5)->map(fn ($a) => [
+            'id'           => 'APT-' . str_pad($a->id, 4, '0', STR_PAD_LEFT),
+            'numeric_id'   => $a->id,
+            'doctor_name'  => $a->doctor?->user?->name ?? 'N/A',
+            'specialty'    => $a->doctor?->specialty ?? '',
+            'doctor_photo' => $a->doctor?->photo_url,
+            'date'         => $a->appointment_date->toDateString(),
+            'time'         => $a->time_slot,
+            'status'       => $a->status,
+        ])->all();
+
+        return view('patient.dashboard', compact('user', 'patient', 'patientStats', 'myAppointments'));
     }
 }
-

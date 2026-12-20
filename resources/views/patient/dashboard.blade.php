@@ -4,58 +4,15 @@
 @section('page-title', 'Patient Health Center')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
 @php
-    $patientStats = [
-        'upcoming_appointments' => 1,
-        'completed_appointments' => 3,
-        'pending_requests' => 1,
-    ];
-
-    $myAppointments = [
-        [
-            'id' => 'APT-1089',
-            'numeric_id' => 1,
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'venue' => 'Cardiology OPD, Room 304',
-            'status' => 'pending',
-            'fee' => '$150.00',
-        ],
-        [
-            'id' => 'APT-0945',
-            'numeric_id' => 2,
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-08-15',
-            'time' => '02:00 PM',
-            'venue' => 'Cardiology OPD, Room 304',
-            'status' => 'completed',
-            'fee' => '$150.00',
-        ],
-        [
-            'id' => 'APT-0812',
-            'numeric_id' => 3,
-            'doctor_name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-04-10',
-            'time' => '11:00 AM',
-            'venue' => 'Pediatrics OPD, Room 102',
-            'status' => 'completed',
-            'fee' => '$120.00',
-        ],
-    ];
+    // Display ID like PAT-0001, built from the real patient record
+    $patientCode = 'PAT-' . str_pad($patient->id, 4, '0', STR_PAD_LEFT);
 @endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
-    'title' => 'Welcome, Sarah Jenkins',
-    'subtitle' => 'Patient ID: PAT-1001 • Blood Group: O+ • Registered Member',
+    'title' => 'Welcome, ' . $user->name,
+    'subtitle' => 'Patient ID: ' . $patientCode . ' • Blood Group: ' . ($patient->blood_group ?? 'Not set'),
     'breadcrumbs' => ['Home' => route('home'), 'My Dashboard' => '#'],
     'actionText' => 'Book New Appointment',
     'actionUrl' => route('patient.appointments.create'),
@@ -70,7 +27,9 @@
             <div>
                 <span class="text-muted small fw-medium text-uppercase">Upcoming Visits</span>
                 <h3 class="fw-bold text-hms mt-1 mb-1">{{ $patientStats['upcoming_appointments'] }}</h3>
-                <span class="badge bg-primary-subtle text-primary small">Next visit: Nov 23</span>
+                <span class="badge bg-primary-subtle text-primary small">
+                    {{ !empty($patientStats['next_visit']) ? 'Next visit: ' . $patientStats['next_visit'] : 'No upcoming visit' }}
+                </span>
             </div>
             <div class="stat-card-icon primary">
                 <i class="bi bi-calendar-event"></i>
@@ -185,7 +144,7 @@
         <!-- Quick Appointment CTA Card -->
         <div class="card border-0 shadow-sm p-4 bg-hms text-white mb-4 rounded-3">
             <h5 class="fw-bold mb-2">Need a Consultation?</h5>
-            <p class="text-white-50 small mb-4">Select from over 40+ medical specialists and pick a convenient time slot.</p>
+            <p class="text-white-50 small mb-4">Select from our certified medical specialists and pick a convenient time slot.</p>
             <a href="{{ route('patient.appointments.create') }}" class="btn btn-hms-accent btn-sm py-2">
                 <i class="bi bi-calendar-plus-fill me-1"></i> Book an Appointment
             </a>

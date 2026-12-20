@@ -53,8 +53,6 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-<<<<<<< HEAD
-=======
                                 @if (!$doctor)
                     <!-- Login Password (sirf naya doctor banate waqt) -->
                     <div class="col-md-6">
@@ -72,7 +70,6 @@
                         <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" minlength="8" required>
                     </div>
                 @endif
->>>>>>> origin/staging
 
                 <!-- Contact Phone -->
                 <div class="col-md-6">

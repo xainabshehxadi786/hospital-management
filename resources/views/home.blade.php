@@ -44,53 +44,7 @@
         ],
     ];
 
-<<<<<<< HEAD
-    $featuredDoctors = [
-        [
-            'id' => 1,
-            'name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'experience' => '12 Years',
-            'fee' => '$150',
-            'rating' => '4.9 (124 reviews)',
-            'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'qualification' => 'MBBS, DCH, FAAP',
-            'experience' => '9 Years',
-            'fee' => '$120',
-            'rating' => '5.0 (98 reviews)',
-            'photo' => 'https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 3,
-            'name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'qualification' => 'MBBS, MS (Ortho), FRCS',
-            'experience' => '15 Years',
-            'fee' => '$180',
-            'rating' => '4.8 (152 reviews)',
-            'photo' => 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=400&q=80',
-        ],
-        [
-            'id' => 4,
-            'name' => 'Dr. Sophia Patel',
-            'specialty' => 'Neurology',
-            'qualification' => 'MD, DM (Neurology), PhD',
-            'experience' => '11 Years',
-            'fee' => '$200',
-            'rating' => '4.9 (88 reviews)',
-            'photo' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
-        ],
-    ];
-
-=======
     
->>>>>>> origin/staging
     $testimonials = [
         [
             'quote' => 'Dr. Reed and the cardiac team provided phenomenal care during my treatment. The hospital staff was attentive, and booking follow-ups online made recovery seamless.',
@@ -259,11 +213,7 @@
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="badge bg-light text-primary border small fw-semibold">{{ $doc['specialty'] }}</span>
-<<<<<<< HEAD
-                                <small class="text-warning fw-bold"><i class="bi bi-star-fill text-warning me-1"></i>{{ explode(' ', $doc['rating'])[0] }}</small>
-=======
                                 
->>>>>>> origin/staging
                             </div>
                             <h5 class="fw-bold text-dark mb-1">{{ $doc['name'] }}</h5>
                             <small class="text-muted mb-3 d-block">{{ $doc['qualification'] }}</small>
