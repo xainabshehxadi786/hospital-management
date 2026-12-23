@@ -2,59 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Http\RedirectResponse;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
-    public function edit(Request $request): View
+    public function update(Request $request)
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
-
-    /**
-     * Update the user's profile information.
-     */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
-
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
-        $request->user()->save();
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
-
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
+            'dob' => ['nullable', 'date'],
+            'age' => ['nullable', 'integer', 'min:0', 'max:120'],
+            'gender' => ['required', 'in:Male,Female,Other'],
+            'blood_group' => ['required', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'emergency_contact' => ['nullable', 'string', 'max:255'],
         ]);
 
         $user = $request->user();
 
-        Auth::logout();
+        DB::transaction(function () use ($user, $validated) {
 
-        $user->delete();
+            // Update user's name
+            $user->update([
+                'name' => $validated['name'],
+            ]);
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+            // Update patient's information
+            $user->patient()->updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'phone' => $validated['phone'],
+                    'dob' => $validated['dob'] ?? null,
+                    'age' => $validated['age'] ?? null,
+                    'gender' => $validated['gender'],
+                    'blood_group' => $validated['blood_group'],
+                    'address' => $validated['address'] ?? null,
+                    'emergency_contact' => $validated['emergency_contact'] ?? null,
+                ]
+            );
+        });
 
-        return Redirect::to('/');
+        return redirect()
+            ->route('patient.profile')
+            ->with('success', 'Your profile has been updated successfully!');
     }
 }

@@ -4,71 +4,6 @@
 @section('page-title', 'My Appointment History')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointments = [
-        [
-            'id' => 'APT-1089',
-            'numeric_id' => 1,
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'venue' => 'Cardiology OPD, Room 304',
-            'fee' => '$150.00',
-            'reason' => 'Quarterly ECG & hypertension check with chest tightness review.',
-            'status' => 'pending',
-            'can_cancel' => true,
-        ],
-        [
-            'id' => 'APT-0945',
-            'numeric_id' => 2,
-            'doctor_name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-08-15',
-            'time' => '02:00 PM',
-            'venue' => 'Cardiology OPD, Room 304',
-            'fee' => '$150.00',
-            'reason' => 'Initial consultation for elevated pulse rate and fatigue.',
-            'status' => 'completed',
-            'can_cancel' => false,
-        ],
-        [
-            'id' => 'APT-0812',
-            'numeric_id' => 3,
-            'doctor_name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'qualification' => 'MBBS, DCH, FAAP',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-04-10',
-            'time' => '11:00 AM',
-            'venue' => 'Pediatrics OPD, Room 102',
-            'fee' => '$120.00',
-            'reason' => 'Annual family health screening and booster vaccination update.',
-            'status' => 'completed',
-            'can_cancel' => false,
-        ],
-        [
-            'id' => 'APT-0701',
-            'numeric_id' => 4,
-            'doctor_name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'qualification' => 'MBBS, MS (Ortho), FRCS',
-            'doctor_photo' => 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-01-20',
-            'time' => '03:30 PM',
-            'venue' => 'Orthopedics Clinic, Wing B',
-            'fee' => '$180.00',
-            'reason' => 'Sprained ankle assessment after outdoor sports.',
-            'status' => 'cancelled',
-            'can_cancel' => false,
-        ],
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -79,6 +14,14 @@
     'actionUrl' => route('patient.appointments.create'),
     'actionIcon' => 'bi bi-calendar-plus-fill'
 ])
+
+@if (session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 
 <!-- Appointments List Cards -->
 <div class="card border-0 shadow-sm">
@@ -128,7 +71,7 @@
                                 </a>
 
                                 @if ($apt['can_cancel'])
-                                    <button type="button" class="btn btn-light border text-danger" title="Cancel Appointment" onclick="openCancelModal('{{ $apt['id'] }}', '{{ $apt['doctor_name'] }}')">
+                                    <button type="button" class="btn btn-light border text-danger" title="Cancel Appointment" onclick="openCancelModal({{ $apt['numeric_id'] }}, @js($apt['id']), @js($apt['doctor_name']))">
                                         <i class="bi bi-x-circle"></i> Cancel
                                     </button>
                                 @endif
@@ -151,9 +94,13 @@
         </table>
     </div>
 
-    <!-- Pagination UI Partial -->
+    <!-- Pagination UI Partial (real pagination will be added in a later step) -->
     <div class="p-3">
-        @include('partials.pagination', ['start' => 1, 'end' => 4, 'total' => 4])
+        @include('partials.pagination', [
+            'start' => min(1, count($appointments)),
+            'end' => count($appointments),
+            'total' => count($appointments)
+        ])
     </div>
 </div>
 
@@ -167,7 +114,8 @@
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form method="POST" action="#">
+            <!-- The form action is filled in by openCancelModal() below -->
+            <form method="POST" action="#" id="cancelForm">
                 @csrf
                 @method('DELETE')
                 <div class="modal-body py-4 text-center">
@@ -189,8 +137,10 @@
 
 @push('scripts')
 <script>
-    function openCancelModal(aptId, doctorName) {
-        document.getElementById('cancelModalMessage').innerText = 'Are you sure you want to cancel appointment ' + aptId + ' with ' + doctorName + '? The time slot will be released.';
+    // id = database id of the appointment, aptCode = display code like APT-1001
+    function openCancelModal(id, aptCode, doctorName) {
+        document.getElementById('cancelForm').action = "{{ url('patient/appointments') }}/" + id;
+        document.getElementById('cancelModalMessage').innerText = 'Are you sure you want to cancel appointment ' + aptCode + ' with ' + doctorName + '? The time slot will be released.';
         const modal = new bootstrap.Modal(document.getElementById('cancelAppointmentModal'));
         modal.show();
     }

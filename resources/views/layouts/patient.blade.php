@@ -90,14 +90,16 @@
                
             </ul>
 
-            <!-- Sidebar Patient Mini Card -->
+                        <!-- Sidebar Patient Mini Card -->
             <div class="p-3 border-top bg-light">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
+                        <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}" alt="{{ auth()->user()->name }}" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
                         <div class="lh-1">
                             <span class="d-block fw-bold text-dark small">{{ auth()->user()->name }}</span>
-                            <small class="text-muted" style="font-size: 0.72rem;">Blood: O+ | Age: 28</small>
+                            <small class="text-muted" style="font-size: 0.72rem;">
+                                Blood: {{ auth()->user()->patient?->blood_group ?? 'N/A' }} | Age: {{ auth()->user()->patient?->age ?? 'N/A' }}
+                            </small>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
@@ -129,10 +131,10 @@
                         <span>Book Appointment</span>
                     </a>
 
-                    <!-- Patient Profile Dropdown -->
+                                       <!-- Patient Profile Dropdown -->
                     <div class="dropdown">
                         <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
+                            <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}" alt="{{ auth()->user()->name }}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
                             <span class="fw-semibold small d-none d-md-inline text-dark">{{ auth()->user()->name }}</span>
                             <i class="bi bi-chevron-down small text-muted"></i>
                         </button>

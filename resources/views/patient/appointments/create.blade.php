@@ -4,61 +4,7 @@
 @section('page-title', 'Schedule a Doctor Visit')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $doctors = [
-        [
-            'id' => 1,
-            'name' => 'Dr. Alexander Reed',
-            'specialty' => 'Cardiology',
-            'qualification' => 'MBBS, MD (Cardiology), FACC',
-            'fee' => '$150.00',
-            'days' => 'Mon, Tue, Wed, Thu, Fri',
-            'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Dr. Emily Watson',
-            'specialty' => 'Pediatrics',
-            'qualification' => 'MBBS, DCH, FAAP',
-            'fee' => '$120.00',
-            'days' => 'Mon, Tue, Wed, Thu, Fri, Sat',
-            'photo' => 'https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 3,
-            'name' => 'Dr. Marcus Vance',
-            'specialty' => 'Orthopedics',
-            'qualification' => 'MBBS, MS (Ortho), FRCS',
-            'fee' => '$180.00',
-            'days' => 'Tue, Thu, Sat',
-            'photo' => 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=150&q=80',
-        ],
-        [
-            'id' => 4,
-            'name' => 'Dr. Sophia Patel',
-            'specialty' => 'Neurology',
-            'qualification' => 'MD, DM (Neurology), PhD',
-            'fee' => '$200.00',
-            'days' => 'Mon, Tue, Wed, Thu',
-            'photo' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=150&q=80',
-        ],
-    ];
 
-    $preselectedDoctorId = request('doctor_id', 1);
-    $selectedDoctor = collect($doctors)->firstWhere('id', (int)$preselectedDoctorId) ?? $doctors[0];
-
-    $timeSlots = [
-        '09:00 AM - 09:30 AM',
-        '09:30 AM - 10:00 AM',
-        '10:30 AM - 11:00 AM',
-        '11:30 AM - 12:00 PM',
-        '02:00 PM - 02:30 PM',
-        '02:30 PM - 03:00 PM',
-        '03:30 PM - 04:00 PM',
-        '04:30 PM - 05:00 PM',
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -67,7 +13,7 @@
     'breadcrumbs' => ['Dashboard' => route('patient.dashboard'), 'Book Appointment' => '#']
 ])
 
-<form method="POST" action="#" enctype="multipart/form-data">
+<form method="POST" action="{{ route('patient.appointments.store') }}" enctype="multipart/form-data">
     @csrf
 
     <div class="row g-4">
@@ -213,9 +159,9 @@
             <!-- Submit Booking Button -->
             <div class="card border-0 shadow-sm p-4">
                 <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-hms btn-lg py-2">
-                        <i class="bi bi-check2-circle me-1"></i> Confirm Appointment
-                    </button>
+                   <button type="submit" class="btn btn-hms btn-lg py-2">
+    Confirm Appointment
+</button>
                     <a href="{{ route('patient.dashboard') }}" class="btn btn-outline-secondary">
                         Cancel & Return
                     </a>

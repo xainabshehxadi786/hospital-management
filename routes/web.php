@@ -1,18 +1,20 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\DoctorController;
-use App\Http\Controllers\PageController;
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
-use App\Http\Controllers\MedicalFileController;
 use App\Http\Controllers\Doctor\AppointmentController as DoctorAppointmentController;
 use App\Http\Controllers\Doctor\DashboardController as DoctorDashboardController;
 use App\Http\Controllers\Doctor\PatientController as DoctorPatientController;
 use App\Http\Controllers\Doctor\ProfileController as DoctorProfileController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-
+use App\Http\Controllers\MedicalFileController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\Patient\AppointmentController as PatientAppointmentController;
+use App\Http\Controllers\Patient\DashboardController as PatientDashboardController;
+use App\Http\Controllers\Patient\ProfileController as PatientProfileController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,7 +30,7 @@ Route::get('/about', fn () => view('pages.about'))->name('about');
 Route::get('/contact', fn () => view('pages.contact'))->name('contact');
 
 // ------------------------- Role-based redirect -------------------------
-// Login/register ke baad Breeze yahin bhejta hai, yahan se role dekh kar sahi panel khulta hai
+// Breeze sends users here after login/register; we redirect to the right panel by role
 Route::get('/dashboard', function () {
     $user = auth()->user();
 
@@ -44,12 +46,12 @@ Route::get('/dashboard', function () {
 
 // ------------------------- Module 1: Admin -------------------------
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Doctors (asal CRUD): index, create, store, edit, update, destroy
+    // Doctors (full CRUD): index, create, store, edit, update, destroy
     Route::resource('doctors', DoctorController::class)->except('show');
 
-       // Patients
+    // Patients
     Route::get('/patients', [AdminPatientController::class, 'index'])->name('patients.index');
     Route::get('/patients/{patient}', [AdminPatientController::class, 'show'])->name('patients.show');
 
@@ -59,7 +61,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/appointments/{appointment}/approve', [AdminAppointmentController::class, 'approve'])->name('appointments.approve');
     Route::post('/appointments/{appointment}/reject', [AdminAppointmentController::class, 'reject'])->name('appointments.reject');
 });
-// Medical file download (controller khud check karta hai ky kis ko haq hai)
+
+// Medical file download (the controller itself checks who is allowed to download)
 Route::get('/files/{file}', [MedicalFileController::class, 'download'])
     ->middleware('auth')->name('files.download');
 
@@ -82,15 +85,23 @@ Route::middleware(['auth', 'doctor'])->prefix('doctor')->name('doctor.')->group(
 });
 
 // ------------------------- Module 3: Patient -------------------------
-// Patient ka role 'user' hai (Spatie ka built-in role middleware)
+// The patient role is named 'user' (Spatie's built-in role middleware)
 Route::middleware(['auth', 'role:user'])->prefix('patient')->name('patient.')->group(function () {
-    Route::get('/', fn () => view('patient.dashboard'))->name('dashboard');
+    Route::get('/', [PatientDashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/appointments', fn () => view('patient.appointments.index'))->name('appointments.index');
-    Route::get('/appointments/create', fn () => view('patient.appointments.create'))->name('appointments.create');
-    Route::get('/appointments/{id}', fn ($id = 1) => view('patient.appointments.show', ['id' => $id]))->name('appointments.show');
+    // Appointments ('create' must stay above '{appointment}' so "create" is not treated as an ID)
+    Route::get('/appointments', [PatientAppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('/appointments/create', [PatientAppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('/appointments', [PatientAppointmentController::class, 'store'])->name('appointments.store');
+    Route::get('/appointments/{appointment}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
+    Route::delete('/appointments/{appointment}', [PatientAppointmentController::class, 'cancel'])->name('appointments.cancel');
 
-    Route::get('/profile', fn () => view('patient.profile'))->name('profile');
+    // Profile, medical files and password
+    Route::get('/profile', [PatientProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [PatientProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [PatientProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/files', [PatientProfileController::class, 'storeFile'])->name('profile.files.store');
+    Route::delete('/profile/files/{file}', [PatientProfileController::class, 'destroyFile'])->name('profile.files.destroy');
 });
 
 // ------------------------- Breeze profile (password/delete) -------------------------
