@@ -87,34 +87,25 @@
                     </a>
                 </li>
 
-                <!-- Demo Switchers -->
-                <li class="nav-item">
-                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-shield-lock"></i>
-                        <span>Admin Portal</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('doctor.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-heart-pulse"></i>
-                        <span>Doctor Portal</span>
-                    </a>
-                </li>
+               
             </ul>
 
             <!-- Sidebar Patient Mini Card -->
             <div class="p-3 border-top bg-light">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" alt="Patient" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
+                        <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
                         <div class="lh-1">
-                            <span class="d-block fw-bold text-dark small">Sarah Jenkins</span>
+                            <span class="d-block fw-bold text-dark small">{{ auth()->user()->name }}</span>
                             <small class="text-muted" style="font-size: 0.72rem;">Blood: O+ | Age: 28</small>
                         </div>
                     </div>
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary" title="Exit">
-                        <i class="bi bi-box-arrow-right"></i>
-                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign Out">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         </aside>
@@ -141,8 +132,8 @@
                     <!-- Patient Profile Dropdown -->
                     <div class="dropdown">
                         <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" alt="Patient" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-                            <span class="fw-semibold small d-none d-md-inline text-dark">Sarah Jenkins</span>
+                            <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
+                            <span class="fw-semibold small d-none d-md-inline text-dark">{{ auth()->user()->name }}</span>
                             <i class="bi bi-chevron-down small text-muted"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -151,9 +142,12 @@
                             <li><a class="dropdown-item" href="{{ route('patient.appointments.index') }}"><i class="bi bi-calendar-event me-2"></i>Appointments</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="{{ route('login') }}">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
-                                </a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    </button>
+                                </form>
                             </li>
                         </ul>
                     </div>

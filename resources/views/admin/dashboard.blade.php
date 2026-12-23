@@ -25,7 +25,7 @@
                 <span class="text-muted small fw-medium text-uppercase">Total Doctors</span>
                 <h3 class="fw-bold text-dark mt-1 mb-1">{{ number_format($stats['total_doctors']) }}</h3>
                 <span class="badge bg-success-subtle text-success small">
-                    <i class="bi bi-arrow-up-short"></i> +3 this month
+                    <i class="bi bi-person-badge"></i> Active staff
                 </span>
             </div>
             <div class="stat-card-icon primary">
@@ -41,7 +41,7 @@
                 <span class="text-muted small fw-medium text-uppercase">Registered Patients</span>
                 <h3 class="fw-bold text-dark mt-1 mb-1">{{ number_format($stats['total_patients']) }}</h3>
                 <span class="badge bg-success-subtle text-success small">
-                    <i class="bi bi-arrow-up-short"></i> +12% growth
+                    <i class="bi bi-people"></i> Registered users
                 </span>
             </div>
             <div class="stat-card-icon accent">
@@ -137,6 +137,8 @@
                                 </td>
                                 <td class="text-end">
                                     <a href="{{ route('admin.appointments.show', $apt['numeric_id']) }}" class="btn btn-sm btn-light border" title="Review Appointment">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach

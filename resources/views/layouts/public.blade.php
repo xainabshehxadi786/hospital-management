@@ -24,11 +24,11 @@
     <div class="bg-hms-dark text-white py-1 small d-none d-md-block">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-3">
-                <span><i class="bi bi-telephone-fill text-hms-accent me-1"></i> 24/7 Emergency: <strong>+1 (800) 555-0199</strong></span>
-                <span><i class="bi bi-geo-alt-fill text-hms-accent me-1"></i> 742 Evergreen Terrace, Medical District</span>
+                <span><i class="bi bi-telephone-fill text-hms-accent me-1"></i> 24/7 Emergency: <strong>+92 300 0000000</strong></span>
+                <span><i class="bi bi-geo-alt-fill text-hms-accent me-1"></i> Skardu  Gilgit Baltistan, Pakistan</span>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <span><i class="bi bi-clock-fill text-hms-accent me-1"></i> Mon - Sun: 24 Hours Open</span>
+                <span><i class="bi bi-clock-fill text-hms-accent me-1"></i> Mon - Fri: 24 Hours Open</span>
                
             </div>
         </div>
@@ -173,7 +173,7 @@
                             <i class="bi bi-telephone-inbound text-hms-accent mt-1"></i>
                             <div>
                                 <span class="d-block text-white fw-medium">Emergency Hotline</span>
-                                <span>+1 (800) 555-0199</span>
+                                <span>+92 300 0000000</span>
                             </div>
                         </li>
                         <li class="d-flex align-items-start gap-2">
@@ -187,7 +187,7 @@
                             <i class="bi bi-geo-alt text-hms-accent mt-1"></i>
                             <div>
                                 <span class="d-block text-white fw-medium">Main Campus</span>
-                                <span>742 Evergreen Terrace, Medical District</span>
+                                <span>Skardu  Gilgit Baltistan, Pakistan</span>
                             </div>
                         </li>
                     </ul>

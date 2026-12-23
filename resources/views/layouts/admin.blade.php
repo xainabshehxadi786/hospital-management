@@ -33,7 +33,7 @@
                     </span>
                     <div>
                         <span class="fw-bold text-dark fs-5 tracking-tight d-block leading-none">MediCare</span>
-                        <small class="text-hms fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.08em;">Admin Panel</small>
+                        <small class="text-hms fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.08em;">{{ auth()->user()->name }}</small>
                     </div>
                 </a>
             </div>
@@ -87,29 +87,17 @@
                     </a>
                 </li>
 
-                <!-- Quick Switcher to Doctor / Patient Portals (For Viva / Demo) -->
-                <li class="nav-item">
-                    <a href="{{ route('doctor.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-heart-pulse"></i>
-                        <span>Doctor Portal</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('patient.dashboard') }}" class="sidebar-link">
-                        <i class="bi bi-person-circle"></i>
-                        <span>Patient Portal</span>
-                    </a>
-                </li>
+               
             </ul>
 
             <!-- Sidebar Footer / Logout -->
             <div class="p-3 border-top bg-light">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Admin Avatar" class="rounded-circle" style="width: 36px; height: 36px; object-fit: cover;">
+                        <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
                         <div class="lh-1">
-                            <span class="d-block fw-bold text-dark small">Super Admin</span>
-                            <small class="text-muted" style="font-size: 0.72rem;">admin@medicare.org</small>
+                            <span class="d-block fw-bold text-dark small">{{ auth()->user()->name }}</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">{{ auth()->user()->email }}</small>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
@@ -140,42 +128,37 @@
                 <!-- Topbar Actions -->
                 <div class="d-flex align-items-center gap-3">
                     <!-- Notifications Dropdown -->
+                    <!-- Notifications Dropdown (pending appointments) -->
                     <div class="dropdown">
                         <button class="btn btn-light rounded-circle position-relative p-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-bell text-secondary"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
-                                3
-                            </span>
+                            @if ($pendingCount > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">{{ $pendingCount }}</span>
+                            @endif
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="width: 280px;">
-                            <li><h6 class="dropdown-header fw-bold">Recent Notifications</h6></li>
-                            <li>
-                                <a class="dropdown-item d-flex align-items-start gap-2 py-2" href="{{ route('admin.appointments.index') }}">
-                                    <i class="bi bi-calendar-plus text-primary mt-1"></i>
-                                    <div class="lh-sm">
-                                        <div class="small fw-semibold">New Appointment Request</div>
-                                        <small class="text-muted">Sarah Jenkins with Dr. Reed</small>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item d-flex align-items-start gap-2 py-2" href="{{ route('admin.doctors.index') }}">
-                                    <i class="bi bi-person-check text-success mt-1"></i>
-                                    <div class="lh-sm">
-                                        <div class="small fw-semibold">Doctor Verification</div>
-                                        <small class="text-muted">Dr. Emily Watson uploaded docs</small>
-                                    </div>
-                                </a>
-                            </li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="width: 300px;">
+                            <li><h6 class="dropdown-header fw-bold">Pending Appointment Requests</h6></li>
+                            @forelse ($latestPending as $p)
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-start gap-2 py-2" href="{{ route('admin.appointments.show', $p) }}">
+                                        <i class="bi bi-calendar-plus text-primary mt-1"></i>
+                                        <div class="lh-sm">
+                                            <div class="small fw-semibold">{{ $p->patient->user->name }}</div>
+                                            <small class="text-muted">with {{ $p->doctor->user->name }} • {{ $p->appointment_date->format('M d') }}</small>
+                                        </div>
+                                    </a>
+                                </li>
+                            @empty
+                                <li><span class="dropdown-item-text small text-muted">No pending requests.</span></li>
+                            @endforelse
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-center small text-hms fw-medium" href="{{ route('admin.appointments.index') }}">View All Requests</a></li>
+                            <li><a class="dropdown-item text-center small text-hms fw-medium" href="{{ route('admin.appointments.index') }}?status=pending">View All Requests</a></li>
                         </ul>
                     </div>
-
                     <!-- Admin Profile Dropdown -->
                     <div class="dropdown">
                         <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" alt="Admin" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                            <img src="https://ui-avatars.com/api/?background=0b6fa4&color=fff&name={{ urlencode(auth()->user()->name) }}">
                             <span class="fw-semibold small d-none d-md-inline text-dark">Admin</span>
                             <i class="bi bi-chevron-down small text-muted"></i>
                         </button>
