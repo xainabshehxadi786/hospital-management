@@ -4,23 +4,7 @@
 @section('page-title', 'Doctor Profile & Practice Settings')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
 @php
-    $doctor = [
-        'name' => 'Dr. Alexander Reed',
-        'email' => 'alex.reed@medicare.org',
-        'phone' => '+1 (555) 234-5678',
-        'specialty' => 'Cardiology',
-        'qualification' => 'MBBS, MD (Cardiology), FACC',
-        'experience_years' => 12,
-        'consultation_fee' => 150,
-        'shift_start' => '09:00',
-        'shift_end' => '17:00',
-        'available_days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        'bio' => 'Senior Consultant Cardiologist with over a decade of clinical experience in interventional cardiology, cardiac rehabilitation, echocardiography, and preventive cardiovascular wellness. Fellow of the American College of Cardiology.',
-        'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&q=80',
-    ];
-
     $daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     $selectedDays = old('available_days', $doctor['available_days']);
 @endphp
@@ -40,7 +24,7 @@
                 <i class="bi bi-person-lines-fill text-hms me-2"></i>Personal & Medical Credentials
             </h5>
 
-            <form method="POST" action="#" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('doctor.profile.update') }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -163,7 +147,7 @@
                 <i class="bi bi-shield-lock text-hms me-2"></i>Change Password
             </h5>
 
-            <form method="POST" action="#">
+            <form method="POST" action="{{ route('doctor.profile.password') }}">
                 @csrf
                 @method('PUT')
 

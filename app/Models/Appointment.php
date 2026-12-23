@@ -10,7 +10,8 @@ class Appointment extends Model
 {
     protected $fillable = [
         'patient_id', 'doctor_id', 'appointment_date', 'time_slot',
-        'symptoms', 'status', 'rejection_reason',
+        'symptoms', 'status', 'rejection_reason','clinical_notes', 'prescription'
+        
     ];
 
     protected $casts = [
@@ -73,6 +74,8 @@ public function toDetail(): array
         'fee'               => '$' . number_format($this->doctor->consultation_fee, 2),
         'reason'            => $this->symptoms ?: 'No symptoms provided',
         'rejection_reason'  => $this->rejection_reason,
+        'clinical_notes'    => $this->clinical_notes,
+        'prescription'      => $this->prescription,
 
         'patient' => [
             'id'          => $this->patient->code,

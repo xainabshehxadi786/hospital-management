@@ -4,71 +4,7 @@
 @section('page-title', 'My Clinical Appointments')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointments = [
-        [
-            'id' => 'APT-1089',
-            'numeric_id' => 1,
-            'patient_name' => 'Sarah Jenkins',
-            'patient_phone' => '+1 (555) 321-7654',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-23',
-            'time' => '10:30 AM',
-            'reason' => 'Quarterly ECG & hypertension check with chest tightness review.',
-            'status' => 'pending',
-            'attached_files_count' => 2,
-        ],
-        [
-            'id' => 'APT-1090',
-            'numeric_id' => 2,
-            'patient_name' => 'James Peterson',
-            'patient_phone' => '+1 (555) 876-1234',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-23',
-            'time' => '11:15 AM',
-            'reason' => 'Holter monitor test interpretation and rhythm analysis.',
-            'status' => 'approved',
-            'attached_files_count' => 1,
-        ],
-        [
-            'id' => 'APT-1091',
-            'numeric_id' => 3,
-            'patient_name' => 'Linda Rodriguez',
-            'patient_phone' => '+1 (555) 456-7890',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-22',
-            'time' => '02:00 PM',
-            'reason' => 'Post-stent placement 6-month evaluation and echocardiogram.',
-            'status' => 'completed',
-            'attached_files_count' => 3,
-        ],
-        [
-            'id' => 'APT-1092',
-            'numeric_id' => 4,
-            'patient_name' => 'Thomas Walker',
-            'patient_phone' => '+1 (555) 678-2345',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-20',
-            'time' => '04:00 PM',
-            'reason' => 'Routine cardiology clearance for orthopedic elective surgery.',
-            'status' => 'rejected',
-            'attached_files_count' => 0,
-        ],
-        [
-            'id' => 'APT-1094',
-            'numeric_id' => 5,
-            'patient_name' => 'Daniel Scott',
-            'patient_phone' => '+1 (555) 890-1234',
-            'patient_avatar' => 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=100&q=80',
-            'date' => '2026-11-24',
-            'time' => '09:30 AM',
-            'reason' => 'Cardiac stress test prep & preventive risk consultation.',
-            'status' => 'approved',
-            'attached_files_count' => 1,
-        ],
-    ];
-@endphp
+
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -163,21 +99,27 @@
                                     <i class="bi bi-eye"></i>
                                 </a>
 
-                                @if ($apt['status'] == 'pending')
-                                    <!-- Accept Button -->
-                                    <button type="button" class="btn btn-light border text-success" title="Accept Appointment" onclick="alert('Appointment {{ $apt['id'] }} accepted!')">
-                                        <i class="bi bi-check-lg"></i> Accept
-                                    </button>
-                                    <!-- Reject Button -->
-                                    <button type="button" class="btn btn-light border text-danger" title="Decline Appointment" onclick="alert('Appointment {{ $apt['id'] }} declined.')">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
+                               @if ($apt['status'] == 'pending')
+                                    <form method="POST" action="{{ route('doctor.appointments.accept', $apt['numeric_id']) }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-light border text-success" title="Accept Appointment">
+                                            <i class="bi bi-check-lg"></i> Accept
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ route('doctor.appointments.decline', $apt['numeric_id']) }}" class="d-inline" onsubmit="return confirm('Decline this appointment?')">
+                                        @csrf
+                                        <button type="submit" class="btn btn-light border text-danger" title="Decline Appointment">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
                                 @elseif ($apt['status'] == 'approved')
-                                    <!-- Mark Completed Button -->
-                                    <button type="button" class="btn btn-light border text-primary" title="Complete Consultation" onclick="alert('Marking {{ $apt['id'] }} as Completed!')">
-                                        <i class="bi bi-check2-all"></i> Complete
-                                    </button>
-                                @endif
+                                    <form method="POST" action="{{ route('doctor.appointments.complete', $apt['numeric_id']) }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-light border text-primary" title="Complete Consultation">
+                                            <i class="bi bi-check2-all"></i> Complete
+                                        </button>
+                                    </form>
+                                @endif  
                             </div>
                         </td>
                     </tr>
@@ -196,8 +138,11 @@
     </div>
 
     <!-- Pagination UI Partial -->
-    <div class="p-3">
-        @include('partials.pagination', ['start' => 1, 'end' => 5, 'total' => 45])
-    </div>
+   <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 border-top">
+    <small class="text-muted">
+        Showing {{ $appointments->firstItem() ?? 0 }} to {{ $appointments->lastItem() ?? 0 }} of {{ $appointments->total() }} appointments
+    </small>
+    {{ $appointments->links() }}
+</div>
 </div>
 @endsection

@@ -4,46 +4,7 @@
 @section('page-title', 'Clinical Consultation Review')
 
 @section('content')
-{{-- DUMMY DATA: replace with controller data later --}}
-@php
-    $appointment = [
-        'id' => 'APT-1089',
-        'status' => 'pending',
-        'scheduled_date' => '2026-11-23',
-        'scheduled_time' => '10:30 AM',
-        'reason' => 'Patient reports recurring palpitations and shortness of breath during light morning walks over the past two weeks. Requests an ECG review and clinical guidance on blood pressure medication dosage adjustment.',
-        
-        'patient' => [
-            'id' => 'PAT-1001',
-            'numeric_id' => 1,
-            'name' => 'Sarah Jenkins',
-            'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
-            'phone' => '+1 (555) 321-7654',
-            'email' => 'sarah.j@gmail.com',
-            'age' => 28,
-            'gender' => 'Female',
-            'blood_group' => 'O+',
-            'allergies' => 'Penicillin, Shellfish',
-            'chronic' => 'Mild Asthma',
-            'total_visits' => 4,
-        ],
 
-        'files' => [
-            [
-                'name' => 'Home_Blood_Pressure_Log_Nov2026.pdf',
-                'size' => '1.2 MB',
-                'date' => '2026-11-20',
-                'type' => 'Patient Vital Log'
-            ],
-            [
-                'name' => 'Recent_ECG_Strip_Scan.pdf',
-                'size' => '3.4 MB',
-                'date' => '2026-11-18',
-                'type' => 'Diagnostic ECG'
-            ]
-        ]
-    ];
-@endphp
 
 <!-- Page Header Component -->
 @include('partials.page-header', [
@@ -62,17 +23,26 @@
 
         <div class="d-flex flex-wrap gap-2">
             @if ($appointment['status'] == 'pending')
-                <button type="button" class="btn btn-success d-inline-flex align-items-center gap-1" onclick="alert('Appointment accepted!')">
-                    <i class="bi bi-check-circle"></i> Accept Appointment
-                </button>
-                <button type="button" class="btn btn-outline-danger d-inline-flex align-items-center gap-1" onclick="alert('Appointment declined.')">
-                    <i class="bi bi-x-circle"></i> Decline
-                </button>
+                <form method="POST" action="{{ route('doctor.appointments.accept', $appointment['numeric_id']) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-success d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-check-circle"></i> Accept Appointment
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('doctor.appointments.decline', $appointment['numeric_id']) }}" onsubmit="return confirm('Decline this appointment?')">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-x-circle"></i> Decline
+                    </button>
+                </form>
+            @elseif ($appointment['status'] == 'approved')
+                <form method="POST" action="{{ route('doctor.appointments.complete', $appointment['numeric_id']) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-hms d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-check2-all"></i> Complete Consultation
+                    </button>
+                </form>
             @endif
-
-            <button type="button" class="btn btn-hms d-inline-flex align-items-center gap-1" onclick="alert('Marking as completed & generating consultation summary...')">
-                <i class="bi bi-check2-all"></i> Complete Consultation
-            </button>
         </div>
     </div>
 </div>
@@ -163,12 +133,8 @@
                                 </div>
                             </div>
                             <div class="d-flex gap-2 ms-2">
-                                <button type="button" class="btn btn-sm btn-light border" onclick="alert('Viewing {{ $doc['name'] }}...');">
-                                    <i class="bi bi-eye"></i> View
-                                </button>
-                                <button type="button" class="btn btn-sm btn-hms" onclick="alert('Downloading {{ $doc['name'] }}...');">
-                                    <i class="bi bi-download"></i>
-                                </button>
+                                
+                                <a href="{{ $doc['url'] }}" class="btn btn-sm btn-hms"> aur uska </button> ko </a>
                             </div>
                         </div>
                     @endforeach
@@ -183,15 +149,15 @@
             <h6 class="fw-bold text-dark mb-3">
                 <i class="bi bi-journal-medical text-hms me-2"></i>Doctor Clinical Notes & Recommendations
             </h6>
-            <form method="POST" action="#">
+            <form method="POST" action="{{ route('doctor.appointments.notes', $appointment['numeric_id']) }}">
                 @csrf
                 <div class="mb-3">
                     <label for="clinical_notes" class="form-label small fw-semibold">Consultation Notes / Diagnosis</label>
-                    <textarea class="form-control" id="clinical_notes" name="clinical_notes" rows="4" placeholder="Record diagnosis, observations, vitals examined, and instructions..."></textarea>
+                    <textarea ... name="clinical_notes" rows="4" placeholder="...">{{ old('clinical_notes', $appointment['clinical_notes'] ?? '') }}</textarea>
                 </div>
                 <div class="mb-3">
                     <label for="prescription" class="form-label small fw-semibold">Prescribed Medications & Dosage</label>
-                    <textarea class="form-control" id="prescription" name="prescription" rows="2" placeholder="e.g. Amlodipine 5mg once daily in morning for 30 days..."></textarea>
+                    <textarea ... name="prescription" rows="2" placeholder="...">{{ old('prescription', $appointment['prescription'] ?? '') }}</textarea>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
                     <button type="submit" class="btn btn-hms">
