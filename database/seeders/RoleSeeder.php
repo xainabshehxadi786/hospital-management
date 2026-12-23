@@ -14,6 +14,7 @@ class RoleSeeder extends Seeder
     public function run(): void
 {
     Role::firstOrCreate(['name' => 'admin']);
-    Role::firstOrCreate(['name' => 'user']);
+    Role::firstOrCreate(['name' => 'doctor']);
+    Role::firstOrCreate(['name' => 'user']);   // user = patient
 }
 }

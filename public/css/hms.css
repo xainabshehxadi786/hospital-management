@@ -1,0 +1,491 @@
+/**
+ * MediCare Hospital Management System (HMS)
+ * Main Theme Stylesheet
+ * 
+ * Theme Palette:
+ * - Primary: Medical Blue (#0b6fa4)
+ * - Dark: Deep Navy (#084c6e)
+ * - Light: Soft Ice Blue (#eaf5fb)
+ * - Accent: Clinical Teal (#1fb59a)
+ */
+
+:root {
+  --hms-primary: #0b6fa4;
+  --hms-primary-rgb: 11, 111, 164;
+  --hms-primary-hover: #095885;
+  --hms-dark: #084c6e;
+  --hms-dark-rgb: 8, 76, 110;
+  --hms-light: #eaf5fb;
+  --hms-accent: #1fb59a;
+  --hms-accent-rgb: 31, 181, 154;
+  --hms-accent-hover: #189881;
+  --hms-border: #e2e8f0;
+  --hms-body-bg: #f8fafc;
+  --hms-card-shadow: 0 4px 20px rgba(11, 111, 164, 0.08);
+  --hms-card-hover-shadow: 0 12px 30px rgba(11, 111, 164, 0.15);
+  --hms-sidebar-width: 260px;
+  --hms-topbar-height: 70px;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--hms-body-bg);
+  color: #334155;
+  overflow-x: hidden;
+}
+
+/* ----------------------------------------------------
+   COLOR UTILITIES & BUTTONS
+---------------------------------------------------- */
+.bg-hms {
+  background-color: var(--hms-primary) !important;
+}
+
+.bg-hms-dark {
+  background-color: var(--hms-dark) !important;
+}
+
+.bg-hms-light {
+  background-color: var(--hms-light) !important;
+}
+
+.bg-hms-accent {
+  background-color: var(--hms-accent) !important;
+}
+
+.text-hms {
+  color: var(--hms-primary) !important;
+}
+
+.text-hms-dark {
+  color: var(--hms-dark) !important;
+}
+
+.text-hms-accent {
+  color: var(--hms-accent) !important;
+}
+
+/* Primary Medical Blue Button */
+.btn-hms {
+  background-color: var(--hms-primary);
+  border-color: var(--hms-primary);
+  color: #ffffff;
+  font-weight: 500;
+  padding: 0.55rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-hms:hover,
+.btn-hms:focus {
+  background-color: var(--hms-primary-hover);
+  border-color: var(--hms-primary-hover);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 111, 164, 0.25);
+}
+
+/* Outline Medical Blue Button */
+.btn-hms-outline {
+  background-color: transparent;
+  border: 2px solid var(--hms-primary);
+  color: var(--hms-primary);
+  font-weight: 500;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-hms-outline:hover,
+.btn-hms-outline:focus {
+  background-color: var(--hms-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 111, 164, 0.2);
+}
+
+/* Accent Clinical Teal Button */
+.btn-hms-accent {
+  background-color: var(--hms-accent);
+  border-color: var(--hms-accent);
+  color: #ffffff;
+  font-weight: 500;
+  padding: 0.55rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-hms-accent:hover,
+.btn-hms-accent:focus {
+  background-color: var(--hms-accent-hover);
+  border-color: var(--hms-accent-hover);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(31, 181, 154, 0.25);
+}
+
+/* ----------------------------------------------------
+   CARDS & HOVER EFFECTS
+---------------------------------------------------- */
+.card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 0.75rem;
+  border: 1px solid var(--hms-border);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hms-card-hover-shadow) !important;
+}
+
+.card {
+  border-radius: 0.75rem;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Stat Cards for Dashboards */
+.stat-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: var(--hms-card-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--hms-card-hover-shadow);
+}
+
+.stat-card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+
+.stat-card-icon.primary {
+  background: rgba(11, 111, 164, 0.12);
+  color: var(--hms-primary);
+}
+
+.stat-card-icon.accent {
+  background: rgba(31, 181, 154, 0.12);
+  color: var(--hms-accent);
+}
+
+.stat-card-icon.warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+.stat-card-icon.info {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0ea5e9;
+}
+
+/* ----------------------------------------------------
+   HERO SECTION
+---------------------------------------------------- */
+.hero {
+  background: linear-gradient(135deg, #084c6e 0%, #0b6fa4 70%, #1fb59a 100%);
+  color: #ffffff;
+  padding: 5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------
+   PANEL LAYOUT (ADMIN, DOCTOR, PATIENT)
+---------------------------------------------------- */
+.panel-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.sidebar {
+  width: var(--hms-sidebar-width);
+  background-color: #ffffff;
+  border-right: 1px solid var(--hms-border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1040;
+  transition: transform 0.3s ease-in-out;
+}
+
+.sidebar-header {
+  height: var(--hms-topbar-height);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--hms-border);
+}
+
+.sidebar-menu {
+  padding: 1rem 0.75rem;
+  list-style: none;
+  margin: 0;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #475569;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  margin-bottom: 0.35rem;
+}
+
+.sidebar-link i {
+  font-size: 1.25rem;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background-color: var(--hms-light);
+  color: var(--hms-primary);
+}
+
+.sidebar-link:hover i {
+  color: var(--hms-primary);
+}
+
+.sidebar-link.active {
+  background-color: var(--hms-primary);
+  color: #ffffff;
+}
+
+.sidebar-link.active i {
+  color: #ffffff;
+}
+
+.panel-main {
+  flex-grow: 1;
+  margin-left: var(--hms-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+  transition: margin-left 0.3s ease-in-out;
+}
+
+.topbar {
+  height: var(--hms-topbar-height);
+  background: #ffffff;
+  border-bottom: 1px solid var(--hms-border);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.panel-content {
+  padding: 2rem 1.5rem;
+  flex-grow: 1;
+}
+
+/* Mobile Sidebar Backdrop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1030;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.show {
+    transform: translateX(0);
+  }
+  .panel-main {
+    margin-left: 0;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+}
+
+/* ----------------------------------------------------
+   TABLES & BADGES
+---------------------------------------------------- */
+.table-hms thead th {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--hms-border);
+  padding: 0.85rem 1rem;
+}
+
+.table-hms tbody td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-hms tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Status Badges */
+.badge-status {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 50rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.badge-pending {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-approved {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-rejected {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-completed {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+/* ----------------------------------------------------
+   FOOTER
+---------------------------------------------------- */
+.footer {
+  background-color: var(--hms-dark);
+  color: #cbd5e1;
+  padding: 4rem 0 1.5rem;
+}
+
+.footer a {
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer a:hover {
+  color: #ffffff;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1.5rem;
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+
+/* ----------------------------------------------------
+   IMAGE & FILE PREVIEW
+---------------------------------------------------- */
+.img-preview-box {
+  width: 110px;
+  height: 110px;
+  border-radius: 0.5rem;
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+  overflow: hidden;
+  position: relative;
+}
+
+.img-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-upload-dropzone {
+  border: 2px dashed #cbd5e1;
+  background-color: #f8fafc;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.file-upload-dropzone:hover {
+  border-color: var(--hms-primary);
+  background-color: var(--hms-light);
+}
+
+/* ----------------------------------------------------
+   SPLIT AUTH CARD LAYOUT
+---------------------------------------------------- */
+.auth-split-wrapper {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+}
+
+.auth-split-card {
+  max-width: 950px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 10px 40px rgba(11, 111, 164, 0.12);
+  overflow: hidden;
+  border: 1px solid var(--hms-border);
+}
+
+.auth-sidebar-banner {
+  background: linear-gradient(135deg, var(--hms-dark) 0%, var(--hms-primary) 70%, var(--hms-accent) 100%);
+  color: #ffffff;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
