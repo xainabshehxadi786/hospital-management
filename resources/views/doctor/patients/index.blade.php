@@ -99,9 +99,12 @@
     </div>
 
     <!-- Pagination UI Partial -->
-    <div class="p-3">
-        @include('partials.pagination', ['start' => 1, 'end' => 4, 'total' => 420])
-    </div>
+       <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 border-top">
+            <small class="text-muted">
+                Showing {{ $patients->firstItem() ?? 0 }} to {{ $patients->lastItem() ?? 0 }} of {{ $patients->total() }} patients
+            </small>
+            {{ $patients->links() }}
+        </div>
 </div>
 
 <!-- Modal: Quick Patient Clinical History -->

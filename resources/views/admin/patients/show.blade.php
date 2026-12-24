@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Patient Profile - Sarah Jenkins')
+@section('title', 'Patient Profile')
 @section('page-title', 'Patient Chart & History')
 
 @section('content')
@@ -149,9 +149,7 @@
                     <h5 class="fw-bold mb-0 text-dark">Uploaded Medical Files</h5>
                     <small class="text-muted">Diagnostic lab reports, radiologic scans, and clinical prescriptions</small>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('Upload file dialog placeholder for backend integration.')">
-                    <i class="bi bi-cloud-arrow-up me-1"></i> Upload File
-                </button>
+                
             </div>
 
             <div class="card-body p-3">

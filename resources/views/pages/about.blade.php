@@ -115,7 +115,7 @@
             <div class="col-md-4">
                 <div class="card border-0 shadow-sm text-center p-4 bg-white">
                     <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&q=80" alt="CEO" class="rounded-circle shadow mx-auto mb-3" style="width: 100px; height: 100px; object-fit: cover;">
-                    <h5 class="fw-bold text-dark mb-1">Dr. Arthur Vance, MD</h5>
+                    <h5 class="fw-bold text-dark mb-1">Dr. Hamza Raza</h5>
                     <small class="text-hms fw-bold text-uppercase d-block mb-2" style="font-size: 0.75rem;">Chief Executive Officer</small>
                     <p class="text-muted small mb-0">25+ years in hospital management and health systems leadership.</p>
                 </div>
@@ -123,7 +123,7 @@
             <div class="col-md-4">
                 <div class="card border-0 shadow-sm text-center p-4 bg-white">
                     <img src="https://images.unsplash.com/photo-1594824813627-24bf54c601f2?auto=format&fit=crop&w=300&q=80" alt="Chief Medical Officer" class="rounded-circle shadow mx-auto mb-3" style="width: 100px; height: 100px; object-fit: cover;">
-                    <h5 class="fw-bold text-dark mb-1">Dr. Emily Watson, MD</h5>
+                    <h5 class="fw-bold text-dark mb-1">Dr. Ayesha Khan, MBBS, FCPS</h5>
                     <small class="text-hms-accent fw-bold text-uppercase d-block mb-2" style="font-size: 0.75rem;">Chief Medical Officer</small>
                     <p class="text-muted small mb-0">Leading clinical governance, patient safety protocols, and quality audits.</p>
                 </div>

@@ -66,7 +66,7 @@
                                    id="name" 
                                    name="name" 
                                    value="{{ old('name') }}" 
-                                   placeholder="Sarah Jenkins" 
+                                   placeholder="Your full name"
                                    required 
                                    autofocus 
                                    autocomplete="name">

@@ -61,14 +61,19 @@ class ProfileController extends Controller
     {
         $request->validate([
             'file_title'       => ['required', 'string', 'max:150'],
-            'medical_document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
+            'medical_document' => ['required', 'file', 'max:4096', function ($attribute, $value, $fail) {
+                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
+                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
+                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
+                }
+            }],
         ]);
 
         $file    = $request->file('medical_document');
         $patient = auth()->user()->patient;
 
         $patient->medicalFiles()->create([
-            'file_path'     => $file->store('medical-files', 'public'),
+            'file_path'     => $file->store('medical-files', 'local'),
             'original_name' => $request->file_title . '.' . $file->extension(),
         ]);
 
@@ -82,7 +87,7 @@ class ProfileController extends Controller
         // A patient can only delete their own files
         abort_unless($file->patient_id == auth()->user()->patient?->id, 403);
 
-        Storage::disk('public')->delete($file->file_path);
+        Storage::disk('local')->delete($file->file_path);
         $file->delete();
 
         return back()->with('success', 'Document deleted.');

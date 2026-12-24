@@ -24,7 +24,7 @@ class MedicalFile extends Model
     // File ki details view ky liye
 public function toRow(): array
 {
-    $disk = Storage::disk('public');
+    $disk = Storage::disk('local');
     $bytes = $disk->exists($this->file_path) ? $disk->size($this->file_path) : 0;
     $ext = strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION));
 

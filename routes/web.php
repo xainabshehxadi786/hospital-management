@@ -28,7 +28,7 @@ Route::get('/doctors', [PageController::class, 'doctors'])->name('public.doctors
 Route::get('/doctors/{doctor}', [PageController::class, 'doctorShow'])->name('public.doctors.show');
 Route::get('/about', fn () => view('pages.about'))->name('about');
 Route::get('/contact', fn () => view('pages.contact'))->name('contact');
-
+Route::post('/contact', [PageController::class, 'contactSend'])->name('contact.send');
 // ------------------------- Role-based redirect -------------------------
 // Breeze sends users here after login/register; we redirect to the right panel by role
 Route::get('/dashboard', function () {
@@ -95,6 +95,7 @@ Route::middleware(['auth', 'role:user'])->prefix('patient')->name('patient.')->g
     Route::post('/appointments', [PatientAppointmentController::class, 'store'])->name('appointments.store');
     Route::get('/appointments/{appointment}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
     Route::delete('/appointments/{appointment}', [PatientAppointmentController::class, 'cancel'])->name('appointments.cancel');
+        Route::post('/appointments/{appointment}/files', [PatientAppointmentController::class, 'attachFiles'])->name('appointments.files');
 
     // Profile, medical files and password
     Route::get('/profile', [PatientProfileController::class, 'edit'])->name('profile');

@@ -52,4 +52,19 @@ class PageController extends Controller
 
         return view('pages.doctors.show', compact('doctor'));
     }
+    public function contactSend(\Illuminate\Http\Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $request->validate([
+            'name'    => ['required', 'string', 'max:100'],
+            'email'   => ['required', 'email', 'max:150'],
+            'phone'   => ['nullable', 'string', 'max:30'],
+            'subject' => ['required', 'string', 'max:100'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        // Abhi message log file ma save hota hai (storage/logs/laravel.log)
+        \Illuminate\Support\Facades\Log::info('Contact message', $request->only('name', 'email', 'phone', 'subject', 'message'));
+
+        return back()->with('success', 'Thank you! Your message has been received. We will contact you soon.');
+    }
 }

@@ -45,22 +45,22 @@
     ];
 
     
-    $testimonials = [
+        $testimonials = [
         [
-            'quote' => 'Dr. Reed and the cardiac team provided phenomenal care during my treatment. The hospital staff was attentive, and booking follow-ups online made recovery seamless.',
-            'author' => 'Sarah Jenkins',
+            'quote' => 'The cardiology team provided excellent care during my treatment. The staff was attentive, and booking follow-ups online made recovery very easy.',
+            'author' => 'Ali Raza',
             'role' => 'Cardiology Patient',
             'rating' => 5,
         ],
         [
-            'quote' => 'Bringing my twins to Dr. Watson in the pediatrics clinic was the best decision. Kind, thorough, and highly professional medical team!',
-            'author' => 'Michael Chen',
+            'quote' => 'Taking my child to the pediatrics clinic was the best decision. Kind, thorough, and highly professional medical team!',
+            'author' => 'Sana Malik',
             'role' => 'Pediatrics Clinic Parent',
             'rating' => 5,
         ],
         [
-            'quote' => 'Modern facilities, zero waiting time, and doctors who truly listen. The digital portal with test reports saved us multiple trips.',
-            'author' => 'Robert Wilson',
+            'quote' => 'Modern facilities, short waiting time, and doctors who truly listen. The online portal saved us several trips.',
+            'author' => 'Bilal Ahmed',
             'role' => 'Orthopedics Patient',
             'rating' => 5,
         ],
@@ -308,7 +308,7 @@
                         <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=500&q=80" alt="Hospital Entrance" class="img-fluid rounded-4 shadow-sm mb-3">
                         <div class="card bg-hms text-white p-4 rounded-4 shadow-sm text-center">
                             <h3 class="fw-bold mb-1">25+</h3>
-                            <p class="small text-white-50 mb-0">Years of Trusted Medical Service in Illinois</p>
+                            <p class="small text-white-50 mb-0">Years of Trusted Medical Service in Gilgit Baltistan</p>
                         </div>
                     </div>
                 </div>
@@ -365,8 +365,8 @@
             <a href="{{ route('patient.appointments.create') }}" class="btn btn-hms-accent btn-lg px-4 shadow">
                 <i class="bi bi-calendar-plus me-1"></i> Book Online Now
             </a>
-            <a href="tel:18005550199" class="btn btn-outline-light btn-lg px-4">
-                <i class="bi bi-telephone-fill me-1"></i> Call +1 (800) 555-0199
+            <a href="tel:+923000000000" ...>
+                 <i class="bi bi-telephone-fill me-1"></i> Call +92 300 0000000
             </a>
         </div>
     </div>

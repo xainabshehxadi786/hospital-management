@@ -72,7 +72,12 @@ class AppointmentController extends Controller
             'time_slot'        => ['required', Rule::in(self::TIME_SLOTS)],
             'symptoms'         => ['required', 'string', 'max:2000'],
             'medical_files'    => ['nullable', 'array', 'max:5'],
-            'medical_files.*'  => ['file', 'mimes:pdf,jpg,jpeg,png,docx', 'max:5120'],
+            'medical_files.*'  => ['file', 'max:5120', function ($attribute, $value, $fail) {
+                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
+                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
+                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
+                }
+            }],
         ]);
 
         $doctor  = Doctor::with('user')->findOrFail($data['doctor_id']);
@@ -114,7 +119,7 @@ class AppointmentController extends Controller
             foreach ($request->file('medical_files', []) as $file) {
                 $appointment->medicalFiles()->create([
                     'patient_id'    => $patient->id,
-                    'file_path'     => $file->store('medical-files', 'public'),
+                    'file_path'     => $file->store('medical-files', 'local'),
                     'original_name' => $file->getClientOriginalName(),
                 ]);
             }
@@ -137,6 +142,7 @@ class AppointmentController extends Controller
         // Array shape that the show Blade view expects
         $details = [
             'id'               => $appointment->code,
+            'numeric_id'       => $appointment->id,
             'status'           => $appointment->status,
             'booked_on'        => $appointment->created_at->toDateTimeString(),
             'scheduled_date'   => $appointment->appointment_date->toDateString(),
@@ -174,6 +180,41 @@ class AppointmentController extends Controller
 
         return redirect()->route('patient.appointments.index')
             ->with('success', "Appointment {$appointment->code} cancelled.");
+    }
+        // Booking ky baad ma aur files attach karna
+    public function attachFiles(Request $request, Appointment $appointment): RedirectResponse
+    {
+        $this->authorizeAppointment($appointment);
+
+        if (! in_array($appointment->status, ['pending', 'approved'])) {
+            return back()->with('error', 'Files can only be added to pending or approved appointments.');
+        }
+
+        // Aik appointment par maximum 5 files
+        $remaining = 5 - $appointment->medicalFiles()->count();
+        if ($remaining <= 0) {
+            return back()->with('error', 'Maximum 5 files are allowed for one appointment.');
+        }
+
+        $request->validate([
+            'medical_files'   => ['required', 'array', 'max:' . $remaining],
+            'medical_files.*' => ['file', 'max:5120', function ($attribute, $value, $fail) {
+                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
+                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
+                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
+                }
+            }],
+        ]);
+
+        foreach ($request->file('medical_files') as $file) {
+            $appointment->medicalFiles()->create([
+                'patient_id'    => $appointment->patient_id,
+                'file_path'     => $file->store('medical-files', 'local'),   // wohi disk jo store() ma hai
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+        }
+
+        return back()->with('success', 'Files attached to your appointment.');
     }
 
     // ---------- helpers ----------

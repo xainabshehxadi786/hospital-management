@@ -126,7 +126,7 @@
                     @foreach ($appointment['files'] as $doc)
                         <div class="p-3 border rounded-3 bg-light d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-3 text-truncate">
-                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-3"></i>
+                                <i class="bi {{ $doc['icon'] }} fs-3"></i>
                                 <div class="lh-sm text-truncate">
                                     <strong class="d-block text-dark small text-truncate">{{ $doc['name'] }}</strong>
                                     <small class="text-muted">{{ $doc['type'] }} • {{ $doc['size'] }} • Uploaded: {{ date('M d, Y', strtotime($doc['date'])) }}</small>
@@ -134,7 +134,7 @@
                             </div>
                             <div class="d-flex gap-2 ms-2">
                                 
-                                <a href="{{ $doc['url'] }}" class="btn btn-sm btn-hms"> aur uska </button> ko </a>
+                                <a href="{{ $doc['url'] }}" class="btn btn-sm btn-hms"> Download </button> </a>
                             </div>
                         </div>
                     @endforeach
@@ -153,11 +153,11 @@
                 @csrf
                 <div class="mb-3">
                     <label for="clinical_notes" class="form-label small fw-semibold">Consultation Notes / Diagnosis</label>
-                    <textarea ... name="clinical_notes" rows="4" placeholder="...">{{ old('clinical_notes', $appointment['clinical_notes'] ?? '') }}</textarea>
+                    <textarea class="form-control" id="clinical_notes" name="clinical_notes" rows="4" placeholder="Record diagnosis, observations, vitals examined, and instructions...">{{ old('clinical_notes', $appointment['clinical_notes'] ?? '') }}</textarea>
                 </div>
                 <div class="mb-3">
                     <label for="prescription" class="form-label small fw-semibold">Prescribed Medications & Dosage</label>
-                    <textarea ... name="prescription" rows="2" placeholder="...">{{ old('prescription', $appointment['prescription'] ?? '') }}</textarea>
+                    <textarea class="form-control" id="prescription" name="prescription" rows="2" placeholder="e.g. Amlodipine 5mg once daily in morning for 30 days...">{{ old('prescription', $appointment['prescription'] ?? '') }}</textarea>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
                     <button type="submit" class="btn btn-hms">

@@ -21,8 +21,9 @@
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white">
                 <h3 class="fw-bold text-dark mb-2">Send Us an Inquiry</h3>
                 <p class="text-muted small mb-4">Fill out the form below and our medical coordination team will respond within 24 hours.</p>
-
-                <form method="POST" action="#">
+                
+                 @include('partials.alerts')
+                <form method="POST" action="{{ route('contact.send') }}">
                     @csrf
 
                     <div class="row g-3">
@@ -102,7 +103,7 @@
                         <small class="text-white-50">Immediate ambulance & trauma triage</small>
                     </div>
                 </div>
-                <h3 class="fw-bold mb-0">+1 (800) 555-0199</h3>
+                <h3 class="fw-bold mb-0">+92 300 0000000</h3>
             </div>
 
             <!-- Hospital Contact Details -->
@@ -114,7 +115,7 @@
                         <i class="bi bi-geo-alt-fill text-hms fs-5 mt-n1"></i>
                         <div>
                             <strong class="d-block text-dark">Main Medical Campus</strong>
-                            <span class="text-secondary">742 Evergreen Terrace, Medical District, Springfield, IL 62704</span>
+                            <span class="text-secondary">Skardu Gilgit Baltistan, Pakistan</span>
                         </div>
                     </li>
                     <li class="d-flex align-items-start gap-3">
@@ -145,7 +146,7 @@
                         <i class="bi bi-pin-map-fill fs-4"></i>
                     </div>
                     <strong class="text-dark">MediCare Hospital Main Tower</strong>
-                    <span class="text-muted small">Corner of Evergreen & Health Way Blvd</span>
+                    <span class="text-muted small">Near Main Bazaar, Skardu</span>
                     <a href="https://maps.google.com" target="_blank" class="btn btn-sm btn-outline-primary mt-3">
                         <i class="bi bi-box-arrow-up-right me-1"></i> Open in Google Maps
                     </a>
