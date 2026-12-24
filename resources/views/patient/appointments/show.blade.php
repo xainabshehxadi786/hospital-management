@@ -92,6 +92,19 @@
             @else
                 <p class="text-muted small">No medical records were uploaded for this appointment.</p>
             @endif
+            @if (in_array($appointment['status'], ['pending', 'approved']))
+                <form method="POST" action="{{ route('patient.appointments.files', $appointment['numeric_id']) }}" enctype="multipart/form-data" class="mt-3 p-3 border rounded-3">
+                    @csrf
+                    <label for="medical_files" class="form-label fw-semibold small mb-1">Add more medical files</label>
+                    <input type="file" id="medical_files" name="medical_files[]"
+                           class="form-control @error('medical_files') is-invalid @enderror @error('medical_files.*') is-invalid @enderror"
+                           multiple required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <small class="text-muted d-block mt-1 mb-2">PDF, JPG, PNG or Word. Max 5 MB each, 5 files per appointment.</small>
+                    <button type="submit" class="btn btn-hms btn-sm">
+                        <i class="bi bi-paperclip me-1"></i> Upload Files
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 

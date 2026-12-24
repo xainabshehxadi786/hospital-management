@@ -19,8 +19,8 @@ class MedicalFileController extends Controller
                 && $file->appointment->doctor->user_id === $user->id);
 
         abort_unless($allowed, 403);
-        abort_unless(Storage::disk('public')->exists($file->file_path), 404, 'File not found.');
+        abort_unless(Storage::disk('local')->exists($file->file_path), 404, 'File not found.');
 
-        return Storage::disk('public')->download($file->file_path, $file->original_name);
+        return Storage::disk('local')->download($file->file_path, $file->original_name);
     }
 }

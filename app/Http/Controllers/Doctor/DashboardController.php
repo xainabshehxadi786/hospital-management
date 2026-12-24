@@ -31,7 +31,7 @@ class DashboardController extends Controller
             ->whereDate('appointment_date', $today)
             ->whereNotIn('status', ['rejected', 'cancelled'])
             ->get()
-            ->sortBy(fn ($a) => strtotime($a->time_slot))
+            ->sortBy(fn ($a) => strtotime(\Illuminate\Support\Str::before($a->time_slot, ' - ')))
             ->map(fn ($a) => $a->toRow() + ['type' => 'In-Person'])
             ->values();
 

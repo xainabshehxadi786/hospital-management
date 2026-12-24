@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="pt-4 border-top border-white border-opacity-10 text-white-50 small">
-                    Need emergency care? Call <strong class="text-white">+1 (800) 555-0199</strong>
+                    Need emergency care? Call <strong class="text-white">+92 300 0000000</strong>
                 </div>
             </div>
 
