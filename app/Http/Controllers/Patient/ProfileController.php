@@ -61,16 +61,11 @@ class ProfileController extends Controller
     {
         $request->validate([
             'file_title'       => ['required', 'string', 'max:150'],
-            'medical_document' => ['required', 'file', 'max:4096', function ($attribute, $value, $fail) {
-                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
-                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
-                }
-            }],
+            'medical_document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:4096'],
         ]);
 
         $file    = $request->file('medical_document');
-        $patient = auth()->user()->patient;
+        $patient = auth()->user()->patient()->firstOrCreate([]);
 
         $patient->medicalFiles()->create([
             'file_path'     => $file->store('medical-files', 'local'),

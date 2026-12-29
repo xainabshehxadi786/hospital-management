@@ -32,15 +32,14 @@ class AppointmentController extends Controller
         $appointments = $this->patient()->appointments()
             ->with('doctor.user')
             ->latest()
-            ->get()
-            ->map(fn ($a) => $this->row($a))
-            ->all();
+            ->paginate(10)
+            ->through(fn ($a) => $this->row($a));
 
         return view('patient.appointments.index', compact('appointments'));
     }
 
     // ---------- BOOKING FORM ----------
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         // Doctors from the database, shaped the way the Blade view expects
         $doctors = Doctor::with('user')->get()->map(fn ($d) => [
@@ -52,6 +51,13 @@ class AppointmentController extends Controller
             'days'          => collect($d->available_days ?? [])->map(fn ($day) => substr($day, 0, 3))->implode(', '),
             'photo'         => $d->photo_url,
         ])->values();
+
+        // Agar koi doctor hi nahi hai to booking page error dega, is liye pehle rok dein
+        if ($doctors->isEmpty()) {
+            return redirect()
+                ->route('patient.dashboard')
+                ->with('error', 'No doctors are available for booking yet.');
+        }
 
         // Doctor chosen on the public doctors page (?doctor_id=...), otherwise the first one
         $preselectedDoctorId = (int) $request->query('doctor_id', $doctors->first()['id'] ?? 0);
@@ -72,12 +78,7 @@ class AppointmentController extends Controller
             'time_slot'        => ['required', Rule::in(self::TIME_SLOTS)],
             'symptoms'         => ['required', 'string', 'max:2000'],
             'medical_files'    => ['nullable', 'array', 'max:5'],
-            'medical_files.*'  => ['file', 'max:5120', function ($attribute, $value, $fail) {
-                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
-                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
-                }
-            }],
+            'medical_files.*'  => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
         ]);
 
         $doctor  = Doctor::with('user')->findOrFail($data['doctor_id']);
@@ -92,7 +93,17 @@ class AppointmentController extends Controller
             ]);
         }
 
-        // 2. Is this time slot already taken by another pending/approved appointment?
+        // 2. Is the selected slot inside the doctor's shift?
+        if (! $this->slotWithinShift($doctor, $data['time_slot'])) {
+            return back()->withInput()->withErrors([
+                'time_slot' => 'This time slot is outside the doctor\'s shift ('
+                    . Carbon::parse($doctor->shift_start)->format('h:i A') . ' - '
+                    . Carbon::parse($doctor->shift_end)->format('h:i A')
+                    . '). Please choose another one.',
+            ]);
+        }
+
+        // 3. Is this time slot already taken by another pending/approved appointment?
         $taken = Appointment::where('doctor_id', $doctor->id)
             ->whereDate('appointment_date', $data['appointment_date'])
             ->where('time_slot', $data['time_slot'])
@@ -105,7 +116,7 @@ class AppointmentController extends Controller
             ]);
         }
 
-        // 3. Save the appointment and its files together in one transaction
+        // 4. Save the appointment and its files together in one transaction
         $appointment = DB::transaction(function () use ($request, $data, $patient) {
             $appointment = $patient->appointments()->create([
                 'doctor_id'        => $data['doctor_id'],
@@ -115,7 +126,7 @@ class AppointmentController extends Controller
                 'status'           => 'pending',
             ]);
 
-            // Files go to the public disk, the same disk the admin side reads from
+            // Medical files private (local) disk par jati hain
             foreach ($request->file('medical_files', []) as $file) {
                 $appointment->medicalFiles()->create([
                     'patient_id'    => $patient->id,
@@ -159,11 +170,98 @@ class AppointmentController extends Controller
                 'email'         => $doctor?->user?->email ?? '-',
                 'photo'         => $doctor?->photo_url,
             ],
-            // MedicalFile::toRow() (from the shared model) gives name, size, date and download url
+            // MedicalFile::toRow() gives name, size, date and download url
             'files'            => $appointment->medicalFiles->map(fn ($f) => $f->toRow())->all(),
         ];
 
         return view('patient.appointments.show', ['appointment' => $details]);
+    }
+
+    // ---------- EDIT FORM ----------
+    public function edit(Appointment $appointment): View|RedirectResponse
+    {
+        $this->authorizeAppointment($appointment);
+
+        // Sirf pending/approved aur future appointment edit ho sakti hai
+        if (! $this->canCancel($appointment)) {
+            return redirect()->route('patient.appointments.index')
+                ->with('error', 'This appointment can no longer be edited.');
+        }
+
+        $doctors   = Doctor::with('user')->get();
+        $timeSlots = self::TIME_SLOTS;
+
+        return view('patient.appointments.edit', compact('appointment', 'doctors', 'timeSlots'));
+    }
+
+    // ---------- UPDATE ----------
+    public function update(Request $request, Appointment $appointment): RedirectResponse
+    {
+        $this->authorizeAppointment($appointment);
+
+        if (! $this->canCancel($appointment)) {
+            return redirect()->route('patient.appointments.index')
+                ->with('error', 'This appointment can no longer be edited.');
+        }
+
+        $data = $request->validate([
+            'doctor_id'        => ['required', 'exists:doctors,id'],
+            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+            'time_slot'        => ['required', Rule::in(self::TIME_SLOTS)],
+            'symptoms'         => ['required', 'string', 'max:2000'],
+        ]);
+
+        $doctor = Doctor::with('user')->findOrFail($data['doctor_id']);
+
+        // Doctor us din available hai?
+        $day = Carbon::parse($data['appointment_date'])->format('l');
+        if (! in_array($day, $doctor->available_days ?? [])) {
+            return back()->withInput()->withErrors([
+                'appointment_date' => "{$doctor->user->name} is not available on {$day}s. Available days: "
+                    . implode(', ', $doctor->available_days ?? []),
+            ]);
+        }
+
+        // Selected slot doctor ki shift ke andar hai?
+        if (! $this->slotWithinShift($doctor, $data['time_slot'])) {
+            return back()->withInput()->withErrors([
+                'time_slot' => 'This time slot is outside the doctor\'s shift ('
+                    . Carbon::parse($doctor->shift_start)->format('h:i A') . ' - '
+                    . Carbon::parse($doctor->shift_end)->format('h:i A')
+                    . '). Please choose another one.',
+            ]);
+        }
+
+        // Slot kisi aur appointment ne to nahi liya? Apni appointment ko exclude karein
+        $taken = Appointment::where('doctor_id', $doctor->id)
+            ->whereDate('appointment_date', $data['appointment_date'])
+            ->where('time_slot', $data['time_slot'])
+            ->whereIn('status', ['pending', 'approved'])
+            ->whereKeyNot($appointment->id)
+            ->exists();
+
+        if ($taken) {
+            return back()->withInput()->withErrors([
+                'time_slot' => 'This time slot is already booked. Please choose another one.',
+            ]);
+        }
+
+        // Agar approved appointment ka doctor, date ya slot badla,
+        // to dobara approval ke liye status pending kar dein
+        $reschedule = $appointment->doctor_id != $data['doctor_id']
+            || $appointment->appointment_date->toDateString() !== $data['appointment_date']
+            || $appointment->time_slot !== $data['time_slot'];
+
+        $appointment->update([
+            'doctor_id'        => $data['doctor_id'],
+            'appointment_date' => $data['appointment_date'],
+            'time_slot'        => $data['time_slot'],
+            'symptoms'         => $data['symptoms'],
+            'status'           => $reschedule ? 'pending' : $appointment->status,
+        ]);
+
+        return redirect()->route('patient.appointments.show', $appointment)
+            ->with('success', "Appointment {$appointment->code} updated.");
     }
 
     // ---------- CANCEL ----------
@@ -181,7 +279,8 @@ class AppointmentController extends Controller
         return redirect()->route('patient.appointments.index')
             ->with('success', "Appointment {$appointment->code} cancelled.");
     }
-        // Booking ky baad ma aur files attach karna
+
+    // Booking ky baad ma aur files attach karna
     public function attachFiles(Request $request, Appointment $appointment): RedirectResponse
     {
         $this->authorizeAppointment($appointment);
@@ -198,18 +297,13 @@ class AppointmentController extends Controller
 
         $request->validate([
             'medical_files'   => ['required', 'array', 'max:' . $remaining],
-            'medical_files.*' => ['file', 'max:5120', function ($attribute, $value, $fail) {
-                $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-                if (! in_array(strtolower($value->getClientOriginalExtension()), $allowed)) {
-                    $fail('Only PDF, JPG, PNG and Word (DOC, DOCX) files are allowed.');
-                }
-            }],
+            'medical_files.*' => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
         ]);
 
         foreach ($request->file('medical_files') as $file) {
             $appointment->medicalFiles()->create([
                 'patient_id'    => $appointment->patient_id,
-                'file_path'     => $file->store('medical-files', 'local'),   // wohi disk jo store() ma hai
+                'file_path'     => $file->store('medical-files', 'local'),
                 'original_name' => $file->getClientOriginalName(),
             ]);
         }
@@ -218,18 +312,35 @@ class AppointmentController extends Controller
     }
 
     // ---------- helpers ----------
+    // Slot ka start aur end dono doctor ki shift ke andar honay chahiyein
+    private function slotWithinShift(Doctor $doctor, string $timeSlot): bool
+    {
+        if (! $doctor->shift_start || ! $doctor->shift_end) {
+            return true;
+        }
+
+        [$slotStart, $slotEnd] = array_map('trim', explode('-', $timeSlot));
+
+        $slotStart = Carbon::createFromFormat('h:i A', $slotStart)->format('H:i:s');
+        $slotEnd   = Carbon::createFromFormat('h:i A', $slotEnd)->format('H:i:s');
+        $shiftStart = Carbon::parse($doctor->shift_start)->format('H:i:s');
+        $shiftEnd   = Carbon::parse($doctor->shift_end)->format('H:i:s');
+
+        return $slotStart >= $shiftStart && $slotEnd <= $shiftEnd;
+    }
+
     private function patient()
     {
         return auth()->user()->patient()->firstOrCreate([]);
     }
 
-    // Make sure a patient can only view or cancel their own appointments
+    // Make sure a patient can only view, edit or cancel their own appointments
     private function authorizeAppointment(Appointment $appointment): void
     {
         abort_unless($appointment->patient_id == $this->patient()->id, 403);
     }
 
-    // Only pending/approved appointments that have not passed yet can be cancelled
+    // Only pending/approved appointments that have not passed yet can be edited or cancelled
     private function canCancel(Appointment $appointment): bool
     {
         return in_array($appointment->status, ['pending', 'approved'])

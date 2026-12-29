@@ -69,7 +69,11 @@
                                 <a href="{{ route('patient.appointments.show', $apt['numeric_id']) }}" class="btn btn-light border text-dark" title="View Details">
                                     <i class="bi bi-eye"></i> Details
                                 </a>
-
+                                @if ($apt['can_cancel'])
+                                    <a href="{{ route('patient.appointments.edit', $apt['numeric_id']) }}" class="btn btn-light border text-dark" title="Edit Appointment">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                @endif
                                 @if ($apt['can_cancel'])
                                     <button type="button" class="btn btn-light border text-danger" title="Cancel Appointment" onclick="openCancelModal({{ $apt['numeric_id'] }}, @js($apt['id']), @js($apt['doctor_name']))">
                                         <i class="bi bi-x-circle"></i> Cancel
@@ -94,13 +98,14 @@
         </table>
     </div>
 
-    <!-- Pagination UI Partial (real pagination will be added in a later step) -->
-    <div class="p-3">
-        @include('partials.pagination', [
-            'start' => min(1, count($appointments)),
-            'end' => count($appointments),
-            'total' => count($appointments)
-        ])
+    <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 border-top">
+        <small class="text-muted">
+            Showing {{ $appointments->firstItem() ?? 0 }}
+            to {{ $appointments->lastItem() ?? 0 }}
+            of {{ $appointments->total() }} appointments
+        </small>
+
+        {{ $appointments->links() }}
     </div>
 </div>
 
