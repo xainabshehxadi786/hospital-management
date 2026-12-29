@@ -54,7 +54,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Patients
     Route::get('/patients', [AdminPatientController::class, 'index'])->name('patients.index');
     Route::get('/patients/{patient}', [AdminPatientController::class, 'show'])->name('patients.show');
-
+    
     // Appointments
     Route::get('/appointments', [AdminAppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/{appointment}', [AdminAppointmentController::class, 'show'])->name('appointments.show');
@@ -94,6 +94,9 @@ Route::middleware(['auth', 'role:user'])->prefix('patient')->name('patient.')->g
     Route::get('/appointments/create', [PatientAppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/appointments', [PatientAppointmentController::class, 'store'])->name('appointments.store');
     Route::get('/appointments/{appointment}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
+    Route::get('/appointments/{appointment}/edit', [PatientAppointmentController::class, 'edit'])->name('appointments.edit');
+    Route::put('/appointments/{appointment}', [PatientAppointmentController::class, 'update'])->name('appointments.update');
+
     Route::delete('/appointments/{appointment}', [PatientAppointmentController::class, 'cancel'])->name('appointments.cancel');
         Route::post('/appointments/{appointment}/files', [PatientAppointmentController::class, 'attachFiles'])->name('appointments.files');
 
