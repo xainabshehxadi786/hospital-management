@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Models\Patient;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -41,7 +43,12 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
-        $user->assignRole('user');
+       Role::firstOrCreate([
+    'name' => 'user',
+    'guard_name' => 'web',
+]);
+$user->assignRole('user');
+        Patient::create(['user_id' => $user->id]);   // khali patient profile, baad ma profile page par bharega
         event(new Registered($user));
 
         Auth::login($user);
