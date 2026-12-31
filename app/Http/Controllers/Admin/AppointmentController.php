@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class AppointmentController extends Controller
 {
@@ -15,6 +16,18 @@ class AppointmentController extends Controller
     public function index(Request $request): View
     {
         $query = Appointment::with(['patient.user', 'doctor.user']);
+                // Search: patient ya doctor ka naam, patient ka phone, ya "APT-1003" jaisa code
+        if ($search = trim($request->input('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('patient.user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
+                  ->orWhereHas('patient', fn ($p) => $p->where('phone', 'like', "%{$search}%"))
+                  ->orWhereHas('doctor.user', fn ($d) => $d->where('name', 'like', "%{$search}%"));
+
+                if (preg_match('/^APT-?(\d+)$/i', $search, $m)) {
+                    $q->orWhere('id', (int) $m[1] - 1000);
+                }
+            });
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -74,5 +87,20 @@ class AppointmentController extends Controller
         ]);
 
         return back()->with('success', "Appointment {$appointment->code} rejected.");
+    }
+        // Appointment delete (is ki attached medical files bhi saaf ho jati hain)
+    public function destroy(Appointment $appointment): RedirectResponse
+    {
+        $code = $appointment->code;
+
+        foreach ($appointment->medicalFiles as $file) {
+            Storage::disk('local')->delete($file->file_path);   // private disk sy file hatao
+            $file->delete();                                    // database ki row hatao
+        }
+
+        $appointment->delete();
+
+        return redirect()->route('admin.appointments.index')
+            ->with('success', "Appointment {$code} deleted.");
     }
 }
