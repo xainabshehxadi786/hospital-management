@@ -16,6 +16,15 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-3">
         <form method="GET" action="{{ route('admin.appointments.index') }}" class="row g-2 align-items-center">
+                        <!-- Search: patient/doctor name, phone ya APT code -->
+            <div class="col-12 mb-1">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0"
+                           placeholder="Search by patient or doctor name, phone or APT code..."
+                           value="{{ request('search') }}">
+                </div>
+            </div>
             <!-- Filter by Status -->
             <div class="col-md-3">
                 <select name="status" class="form-select">
@@ -120,6 +129,12 @@
                                         <i class="bi bi-x-lg"></i>
                                     </button>
                                 @endif
+                                    
+                                <!-- Delete Button (har status ky liye) -->
+                                <button type="button" class="btn btn-light border text-danger" title="Delete Appointment"
+                                    onclick="openDeleteAppointmentModal(@js($apt['id']), @js(route('admin.appointments.destroy', $apt['numeric_id'])))">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -175,13 +190,25 @@
         </div>
     </div>
 </div>
-
+<!-- Delete Confirmation Modal -->
+@include('partials.delete-modal', [
+    'modalId' => 'deleteAppointmentModal',
+    'title' => 'Delete Appointment',
+    'message' => 'Are you sure you want to delete this appointment?',
+    'submitText' => 'Delete Appointment',
+])
 @push('scripts')
 <script>
     function openAdminRejectModal(aptId, patientName, actionUrl) {
         document.getElementById('adminRejectModalSubtitle').innerText = 'Rejecting appointment ' + aptId + ' for patient ' + patientName + '.';
         document.getElementById('adminRejectForm').action = actionUrl;
         new bootstrap.Modal(document.getElementById('adminRejectModal')).show();
+    }
+        function openDeleteAppointmentModal(aptId, actionUrl) {
+        document.getElementById('deleteAppointmentModalMessage').innerText =
+            'Are you sure you want to delete appointment ' + aptId + '? Its attached medical files will also be removed.';
+        document.getElementById('deleteAppointmentModalForm').action = actionUrl;
+        new bootstrap.Modal(document.getElementById('deleteAppointmentModal')).show();
     }
 </script>
 @endpush
